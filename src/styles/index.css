@@ -1,0 +1,520 @@
+:root {
+  /* 基础颜色系统 */
+  --color-text: var(--van-text-color, #323233);
+  --color-text-light: #666666;
+  --color-text-lighter: #999999;
+  --color-background-2: var(--van-background-2, #fff);
+  --color-background-3: var(--van-white, #fff);
+  --color-block-background: #f8f9fa;
+  /* 主题色彩 */
+  --van-primary-background-color: #FFF8E1;
+  /* 浅金色背景 */
+  --van-primary-color: #BF9B30;
+  /* 金色主色调 */
+  --van-primary-light: #D4A017;
+  /* 浅金色 */
+  --van-primary-dark: #8D7B33;
+  /* 深金色 */
+  /* 功能色彩 */
+  --color-success: #52c41a;
+  --color-warning: #faad14;
+  --color-error: #ff4d4f;
+  --color-info: #1890ff;
+  /* 间距系统 */
+  --spacing-xs: 4px;
+  --spacing-sm: 8px;
+  --spacing-md: 16px;
+  --spacing-lg: 24px;
+  --spacing-xl: 32px;
+  --spacing-xxl: 48px;
+  /* 圆角系统 */
+  --border-radius-sm: 4px;
+  --border-radius-md: 8px;
+  --border-radius-lg: 12px;
+  --border-radius-xl: 16px;
+  /* 阴影系统 */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.1);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.12);
+  --shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.15);
+  /* 过渡动画 */
+  --transition-fast: 0.2s ease;
+  --transition-normal: 0.3s ease;
+  --transition-slow: 0.5s ease;
+  /* 渐变与品牌色 */
+  --brand-gradient-start: #BF9B30;
+  --brand-gradient-end: #D4A017;
+  --bg-gradient-start: #F8F9FA;
+  --bg-gradient-end: #E9ECEF;
+  /* AI助手浅色配色与玻璃拟态 */
+  --assistant-bg-start: #F8F9FA;
+  --assistant-bg-end: #E3F2FD;
+  --assistant-gradient-start: #E3F2FD;
+  --assistant-gradient-end: #E0F7FA;
+  --glass-bg: rgba(255, 255, 255, 0.24);
+  --glass-border: rgba(255, 255, 255, 0.35);
+  --glass-shadow: 0 4px 6px rgba(0, 0, 0, 0.05);
+  --glass-blur: 8px;
+  /* 中性色阶 */
+  --neutral-50: #FAFAFA;
+  --neutral-100: #F5F5F5;
+  --neutral-200: #EEEEEE;
+  --neutral-300: #E0E0E0;
+  --neutral-400: #BDBDBD;
+  --neutral-500: #9E9E9E;
+  --neutral-600: #757575;
+  --neutral-700: #616161;
+  --neutral-800: #424242;
+  --neutral-900: #212121;
+}
+/* 深色模式配色 */
+html.dark {
+  --color-text: var(--van-text-color, #f5f5f5);
+  --color-text-light: #cccccc;
+  --color-text-lighter: #999999;
+  --color-background-2: #121212;
+  /* 黑色背景 */
+  --color-background-3: #1a1a1a;
+  /* 深灰色背景 */
+  --color-block-background: #1a1a1a;
+  /* 区块背景 */
+  /* 主题色彩 */
+  --van-primary-background-color: rgba(191, 155, 48, 0.1);
+  /* 金色半透明背景 */
+  --van-primary-color: #BF9B30;
+  /* 金色主色调 */
+  --van-primary-light: #D4A017;
+  /* 浅金色 */
+  --van-primary-dark: #8D7B33;
+  /* 深金色 */
+  /* 阴影系统 - 深色模式调整 */
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.3);
+  --shadow-md: 0 2px 8px rgba(0, 0, 0, 0.4);
+  --shadow-lg: 0 4px 16px rgba(0, 0, 0, 0.5);
+  --shadow-xl: 0 8px 32px rgba(0, 0, 0, 0.6);
+  /* 渐变与品牌色（深色） */
+  --brand-gradient-start: #BF9B30;
+  --brand-gradient-end: #D4A017;
+  --bg-gradient-start: #121212;
+  --bg-gradient-end: #1a1a1a;
+  /* AI助手浅色配色与玻璃拟态（深色对照） */
+  --assistant-bg-start: #121212;
+  --assistant-bg-end: #1a1a1a;
+  --assistant-gradient-start: #2a2a2a;
+  --assistant-gradient-end: #333333;
+  --glass-bg: rgba(26, 26, 26, 0.35);
+  --glass-border: rgba(255, 255, 255, 0.18);
+  --glass-shadow: 0 4px 6px rgba(0, 0, 0, 0.3);
+  --glass-blur: 8px;
+  /* 中性色阶（深色对照） */
+  --neutral-50: #2A2A2A;
+  --neutral-100: #1A1A1A;
+  --neutral-200: #121212;
+  --neutral-300: #0A0A0A;
+}
+/* 主题切换平滑过渡（尊重系统减少动效偏好） */
+@media (prefers-reduced-motion: no-preference) {
+  html.theme-transition,
+  html.theme-transition * {
+    transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease, box-shadow 0.25s ease;
+  }
+}
+.--van-black {
+  color: var(--van-black);
+}
+.--van-white {
+  color: var(--van-white);
+}
+.--van-gray-1 {
+  color: var(--van-gray-1);
+}
+.--van-gray-2 {
+  color: var(--van-gray-2);
+}
+.--van-gray-3 {
+  color: var(--van-gray-3);
+}
+.--van-gray-4 {
+  color: var(--van-gray-4);
+}
+.--van-gray-5 {
+  color: var(--van-gray-5);
+}
+.--van-gray-6 {
+  color: var(--van-gray-6);
+}
+.--van-gray-7 {
+  color: var(--van-gray-7);
+}
+.--van-gray-8 {
+  color: var(--van-gray-8);
+}
+.--van-red {
+  color: var(--van-red);
+}
+.--van-blue {
+  color: var(--van-blue);
+}
+.--van-orange {
+  color: var(--van-orange);
+}
+.--van-orange-dark {
+  color: var(--van-orange-dark);
+}
+.--van-orange-light {
+  color: var(--van-orange-light);
+}
+.--van-green {
+  color: var(--van-green);
+}
+.--van-text-color {
+  color: var(--van-text-color);
+}
+.--color-text {
+  color: var(--color-text);
+}
+/* 全局重置和基础样式 */
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  padding: 0;
+  -moz-osx-font-smoothing: grayscale;
+  -webkit-font-smoothing: antialiased;
+  text-rendering: optimizeLegibility;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  color: var(--van-text-color);
+  background-color: var(--color-background-2);
+  font-size: 14px;
+  line-height: 1.5;
+  /* 保留水平滚动隐藏，但不影响垂直滚动 */
+  overflow-x: hidden;
+  overflow-y: auto;
+}
+html {
+  box-sizing: border-box;
+  /* 移除固定高度，允许内容自然滚动 */
+}
+#app {
+  min-height: 100vh;
+  /* 移除固定高度，使用最小高度确保内容可以超出视口 */
+}
+/* 链接样式优化 */
+a,
+a:focus,
+a:hover {
+  cursor: pointer;
+  color: inherit;
+  text-decoration: none;
+  transition: all 0.3s ease;
+}
+/* 布局容器优化 */
+.main-container {
+  padding: 0 16px;
+  width: 100%;
+  max-width: 100vw;
+  margin: 0 auto;
+}
+.comment-padding {
+  padding: 0 16px;
+}
+/* 卡片组件优化 */
+.card {
+  position: relative;
+  box-sizing: border-box;
+  padding: 16px;
+  color: var(--van-card-text-color);
+  background: var(--van-card-background);
+  border-radius: 12px;
+  margin: 8px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition: all 0.3s ease;
+  border: 1px solid var(--van-border-color-light);
+}
+.card:hover {
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
+  transform: translateY(-1px);
+}
+/* 页面容器优化 */
+.page-container {
+  background-color: var(--color-block-background);
+  min-height: calc(100vh - 50px);
+  padding-bottom: 60px;
+  /* 为底部导航栏留出空间 */
+}
+/* Vant组件主题覆盖 */
+:root:root {
+  /* 主色调系统 */
+  --van-primary-color: #BF9B30;
+  /* 金色主色调 */
+  --van-success-color: #52c41a;
+  /* 成功色 */
+  --van-warning-color: #faad14;
+  /* 警告色 */
+  --van-danger-color: #ff4d4f;
+  /* 危险色 */
+  --van-info-color: #1890ff;
+  /* 信息色 */
+  /* 文本颜色系统 */
+  --van-text-color: #333333;
+  --van-text-color-2: #666666;
+  --van-text-color-3: #999999;
+  --van-text-color-secondary: #666666;
+  --van-text-color-placeholder: #999999;
+  /* 背景颜色系统 */
+  --van-background: #ffffff;
+  --van-background-2: #f8f9fa;
+  --van-background-3: #ffffff;
+  /* 边框颜色系统 */
+  --van-border-color: #E6DFC2;
+  --van-border-color-light: #F2EBC2;
+  /* 组件特定样式 */
+  --van-button-primary-background: linear-gradient(135deg, #BF9B30 0%, #D4A017 100%);
+  --van-button-primary-border-color: #BF9B30;
+  --van-button-border-radius: 8px;
+  --van-button-round-border-radius: 24px;
+  --van-field-border-radius: 8px;
+  --van-field-input-text-color: #333333;
+  --van-field-placeholder-text-color: #999999;
+  --van-card-background: #ffffff;
+  --van-card-border-radius: 12px;
+  --van-card-padding: 16px;
+  --van-nav-bar-background: #ffffff;
+  --van-nav-bar-title-text-color: #333333;
+  --van-nav-bar-icon-color: #333333;
+  --van-tabbar-background: #ffffff;
+  --van-tabbar-item-text-color: #666666;
+  --van-tabbar-item-active-color: #BF9B30;
+  --van-tabbar-item-active-background: transparent;
+  --van-tag-primary-color: #BF9B30;
+  --van-tag-primary-background: rgba(191, 155, 48, 0.1);
+  --van-tag-border-radius: 6px;
+  --van-popup-border-radius: 16px;
+  --van-dialog-border-radius: 16px;
+  /* 动画和过渡 */
+  --van-duration-base: 0.3s;
+  --van-duration-fast: 0.2s;
+  --van-ease-out: cubic-bezier(0.25, 0.46, 0.45, 0.94);
+  --van-ease-in: cubic-bezier(0.55, 0.055, 0.675, 0.19);
+}
+/* 深色模式样式覆盖 */
+:root:root.dark {
+  /* 主色调系统 - 保持一致 */
+  --van-primary-color: #BF9B30;
+  /* 金色主色调 */
+  --van-success-color: #52c41a;
+  /* 成功色 */
+  --van-warning-color: #faad14;
+  /* 警告色 */
+  --van-danger-color: #ff4d4f;
+  /* 危险色 */
+  --van-info-color: #1890ff;
+  /* 信息色 */
+  /* 文本颜色系统 */
+  --van-text-color: #F5F5F5;
+  --van-text-color-2: #CCCCCC;
+  --van-text-color-3: #999999;
+  --van-text-color-secondary: #CCCCCC;
+  --van-text-color-placeholder: #999999;
+  /* 背景颜色系统 */
+  --van-background: #121212;
+  --van-background-2: #1A1A1A;
+  --van-background-3: #2A2A2A;
+  /* 边框颜色系统 */
+  --van-border-color: #333333;
+  --van-border-color-light: #444444;
+  /* 组件特定样式 - 深色模式 */
+  --van-button-primary-background: linear-gradient(135deg, #BF9B30 0%, #D4A017 100%);
+  --van-button-default-background: #2A2A2A;
+  --van-button-default-color: #F5F5F5;
+  --van-button-default-border-color: #444444;
+  --van-field-background: #2A2A2A;
+  --van-field-input-text-color: #F5F5F5;
+  --van-field-placeholder-text-color: #999999;
+  --van-field-border-color: rgba(191, 155, 48, 0.3);
+  --van-card-background: #1A1A1A;
+  --van-card-text-color: #F5F5F5;
+  --van-nav-bar-background: #1A1A1A;
+  --van-nav-bar-title-text-color: #F5F5F5;
+  --van-nav-bar-icon-color: #F5F5F5;
+  --van-tabbar-background: #1A1A1A;
+  --van-tabbar-item-text-color: #CCCCCC;
+  --van-tabbar-item-active-color: #BF9B30;
+  --van-tag-primary-background: rgba(191, 155, 48, 0.2);
+  --van-tag-default-background: #2A2A2A;
+  --van-tag-default-color: #CCCCCC;
+  --van-popup-background: #1A1A1A;
+  --van-dialog-background: #1A1A1A;
+  --van-dropdown-menu-background: #1A1A1A;
+  --van-dropdown-item-background: #1A1A1A;
+}
+/* 响应式设计优化 */
+/* 超小屏幕 (手机竖屏) */
+@media (max-width: 374px) {
+  .main-container {
+    padding: 0 12px;
+  }
+  .card {
+    margin: 6px;
+    padding: 12px;
+    border-radius: var(--border-radius-md);
+  }
+  body {
+    font-size: 13px;
+  }
+}
+/* 小屏幕 (手机) */
+@media (min-width: 375px) and (max-width: 639px) {
+  .main-container {
+    padding: 0 16px;
+  }
+  .card {
+    margin: 8px;
+    padding: 16px;
+  }
+  /* 优化触控体验 */
+  button,
+  .van-button {
+    min-height: 44px;
+    /* iOS推荐的最小触控区域 */
+  }
+  .van-tabbar-item {
+    min-height: 50px;
+  }
+  /* 优化表单输入 */
+  .van-field__control {
+    font-size: 16px;
+    /* 防止iOS缩放 */
+  }
+}
+/* 中等屏幕 (平板竖屏) */
+@media (min-width: 640px) and (max-width: 767px) {
+  .main-container {
+    padding: 0 24px;
+    max-width: 640px;
+    margin: 0 auto;
+  }
+  .card {
+    margin: 12px 0;
+    padding: 20px;
+  }
+  /* 调整字体大小 */
+  body {
+    font-size: 15px;
+  }
+  /* 优化导航栏 */
+  .van-nav-bar__title {
+    font-size: 18px;
+  }
+}
+/* 大屏幕 (平板横屏/小桌面) */
+@media (min-width: 768px) and (max-width: 1023px) {
+  .main-container {
+    padding: 0 32px;
+    max-width: 768px;
+    margin: 0 auto;
+  }
+  .card {
+    margin: 16px 0;
+    padding: 24px;
+    border-radius: var(--border-radius-xl);
+  }
+  body {
+    font-size: 16px;
+  }
+  /* 多列布局支持 */
+  .responsive-grid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+  }
+}
+/* 超大屏幕 (桌面) */
+@media (min-width: 1024px) {
+  .main-container {
+    padding: 0 40px;
+    max-width: 1024px;
+    margin: 0 auto;
+  }
+  .card {
+    margin: 20px 0;
+    padding: 28px;
+  }
+  /* 桌面端优化 */
+  .responsive-grid {
+    grid-template-columns: repeat(3, 1fr);
+    gap: 20px;
+  }
+  /* 鼠标悬停效果 */
+}
+@media (min-width: 1024px) and (hover: hover) {
+  .card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--shadow-lg);
+  }
+  button:hover,
+  .van-button:hover {
+    transform: translateY(-1px);
+  }
+}
+/* 横屏优化 */
+@media (orientation: landscape) and (max-height: 500px) {
+  .page-container {
+    padding-bottom: 50px;
+    /* 减少底部间距 */
+  }
+  .van-nav-bar {
+    height: 44px;
+    /* 减少导航栏高度 */
+  }
+  .van-tabbar {
+    height: 44px;
+    /* 减少底部导航高度 */
+  }
+}
+/* 高分辨率屏幕优化 */
+@media (-webkit-min-device-pixel-ratio: 2), (min-resolution: 192dpi) {
+  /* 优化1px边框 */
+  .card::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    border: 0.5px solid var(--van-border-color-light);
+    border-radius: inherit;
+    pointer-events: none;
+  }
+}
+/* 减少动画的用户偏好 */
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+/* 深色模式偏好 */
+@media (prefers-color-scheme: dark) {
+  :root:not(.light-mode-forced) {
+    color-scheme: dark;
+  }
+}
+/* 打印样式 */
+@media print {
+  .van-nav-bar,
+  .van-tabbar,
+  .van-floating-bubble {
+    display: none !important;
+  }
+  .page-container {
+    padding-bottom: 0;
+  }
+  .card {
+    break-inside: avoid;
+    box-shadow: none;
+    border: 1px solid #ccc;
+  }
+}
