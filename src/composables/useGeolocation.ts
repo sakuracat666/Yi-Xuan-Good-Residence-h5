@@ -59,6 +59,18 @@ export function useGeolocation() {
       return null
     }
 
+    // 检查是否在安全上下文中（HTTPS或localhost）
+    // 非安全上下文下，浏览器会拒绝定位请求
+    if (typeof window !== 'undefined' && window.isSecureContext === false) {
+      status.value = 'error'
+      errorMessage.value = '定位功能需要HTTPS环境'
+      if (showTip) {
+        showToast('定位功能需要HTTPS环境，请联系管理员')
+      }
+      console.warn('Geolocation API 需要在安全上下文(HTTPS)中使用')
+      return null
+    }
+
     status.value = 'loading'
     errorMessage.value = ''
 
@@ -150,7 +162,7 @@ export function useGeolocation() {
 
   /**
    * @description 逆地理编码 - 将经纬度转换为地址信息
-   * 使用免费的 Nominatim API（OpenStreetMap）
+   * 优先使用高德地图API（国内稳定），失败后回退到Nominatim
    * @param latitude 纬度
    * @param longitude 经度
    * @returns 地址信息
@@ -161,8 +173,18 @@ export function useGeolocation() {
     city: string
     district: string
   } | null> => {
+    // 先尝试高德地图API（国内访问稳定）
     try {
-      // 使用 Nominatim API 进行逆地理编码
+      const amapResult = await reverseGeocodeAmap(latitude, longitude)
+      if (amapResult) {
+        return amapResult
+      }
+    } catch (e) {
+      console.warn('高德逆地理编码失败，尝试备用方案:', e)
+    }
+
+    // 备用方案：Nominatim API
+    try {
       const response = await fetch(
         `https://nominatim.openstreetmap.org/reverse?format=json&lat=${latitude}&lon=${longitude}&zoom=18&addressdetails=1&accept-language=zh-CN`,
         {
@@ -190,7 +212,86 @@ export function useGeolocation() {
 
       return null
     } catch (e) {
-      console.warn('逆地理编码失败:', e)
+      console.warn('Nominatim逆地理编码失败:', e)
+      return null
+    }
+  }
+
+  /**
+   * @description 使用高德地图API进行逆地理编码（国内访问稳定）
+   * 注意：生产环境需要申请高德地图Web服务API Key
+   * @param latitude 纬度
+   * @param longitude 经度
+   * @returns 地址信息
+   */
+  const reverseGeocodeAmap = async (latitude: number, longitude: number): Promise<{
+    address: string
+    province: string
+    city: string
+    district: string
+  } | null> => {
+    // 高德地图Web服务API Key（需要在高德开放平台申请"Web服务"类型的Key）
+    // 注意：必须是"Web服务"类型，不是"Web端(JS API)"类型
+    // 免费额度：每日5000次
+    // TODO: 请替换为你的Web服务类型Key
+    const AMAP_KEY = '07cbb4c1bae3ac93bd39b434df06f38c'
+
+    // 如果没有配置高德Key，直接返回null使用备用方案
+    if (AMAP_KEY === null || AMAP_KEY === '') {
+      return null
+    }
+
+    try {
+      // 高德坐标格式：经度,纬度
+      const locationStr = `${longitude},${latitude}`
+      const url = `https://restapi.amap.com/v3/geocode/regeo?key=${AMAP_KEY}&location=${locationStr}&extensions=base`
+      console.log('高德逆地理编码请求URL:', url)
+
+      const response = await fetch(url)
+
+      if (!response.ok) {
+        throw new Error('高德逆地理编码请求失败')
+      }
+
+      const data = await response.json()
+      console.log('高德逆地理编码响应:', data)
+
+      // 检查API返回状态
+      if (data.status === '0') {
+        console.error('高德API错误:', data.info, data.infocode)
+        return null
+      }
+
+      if (data.status === '1' && data.regeocode) {
+        const regeo = data.regeocode
+        const addressComponent = regeo.addressComponent || {}
+
+        // 高德API中city可能是空数组[]或空字符串，需要特殊处理
+        let city = addressComponent.city
+        if (!city || city === '[]' || city === '' || (Array.isArray(city) && city.length === 0)) {
+          city = addressComponent.province || ''
+        }
+
+        // district也可能是空数组
+        let district = addressComponent.district
+        if (!district || district === '[]' || (Array.isArray(district) && district.length === 0)) {
+          district = ''
+        }
+
+        const result = {
+          address: regeo.formatted_address || '',
+          province: addressComponent.province || '',
+          city: city,
+          district: district
+        }
+        console.log('高德逆地理编码结果:', result)
+        return result
+      }
+
+      console.warn('高德逆地理编码返回异常:', data)
+      return null
+    } catch (e) {
+      console.warn('高德逆地理编码失败:', e)
       return null
     }
   }

@@ -237,10 +237,9 @@ onMounted(() => {
   console.log("route", route);
   console.log("router-onMounted", router);
 
-  // 登录页面默认使用深色模式（黑金色主题）
-  if (!darkModeStore.darkMode) {
-    darkModeStore.setDarkMode?.(true);
-  }
+  // 登录页面使用深色模式（黑金色主题）
+  // 注意：这里直接设置，不检查当前状态，确保登录页始终是深色主题
+  darkModeStore.setDarkMode(true);
 });
 </script>
 

@@ -75,7 +75,7 @@
 
       <div class="quick-actions" aria-label="常用功能快捷入口">
         <van-button size="small" type="primary" plain @click="handleQuickAsk('推荐房源')">推荐房源</van-button>
-        <van-button size="small" type="primary" plain @click="handleQuickAsk('附近房价')">附近房价</van按钮>
+        <van-button size="small" type="primary" plain @click="handleQuickAsk('附近房价')">附近房价</van-button>
         <van-button size="small" type="primary" plain @click="handleQuickAsk('预约看房')">预约看房</van-button>
       </div>
 

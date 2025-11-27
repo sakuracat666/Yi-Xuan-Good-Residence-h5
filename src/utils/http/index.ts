@@ -11,7 +11,6 @@ import NProgress from "../progress";
 import "vant/es/toast/style";
 import { getToken, removeToken } from "@/utils/token";
 import type { ResultData } from "@/utils/http/type";
-import { useToLoginPage } from "@/hooks/useToLoginPage";
 
 export const service: AxiosInstance = axios.create({
   // 判断环境设置不同的baseURL
@@ -50,8 +49,10 @@ service.interceptors.response.use(
     if (ResultEnum.EXPIRE.includes(data.code)) {
       // 清除token
       removeToken();
-      const useToLogin = useToLoginPage();
-      useToLogin.showToLoginPageDialog();
+      // 直接跳转到登录页，携带当前路径作为重定向参数
+      const currentPath = window.location.hash.replace("#", "") || "/";
+      const redirect = currentPath !== "/login" ? `?redirect=${encodeURIComponent(currentPath)}` : "";
+      window.location.href = `/#/login${redirect}`;
       return Promise.reject(data);
     }
 

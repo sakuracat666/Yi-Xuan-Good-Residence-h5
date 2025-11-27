@@ -10,10 +10,14 @@ export const useToLoginPage = () => {
     showDialog({
       message: "登录失效，请重新登录"
     }).then(() => {
-      const redirect = router.options.history.location
-        ? `?redirect=${encodeURIComponent(router.options.history.location)}`
+      // 获取当前路径作为重定向参数
+      const currentPath = window.location.pathname + window.location.search;
+      const redirect = currentPath && currentPath !== "/" && currentPath !== "/login"
+        ? `?redirect=${encodeURIComponent(currentPath)}`
         : "";
-      router.replace(`${path}${redirect}`);
+
+      // 使用 window.location 进行跳转，确保在任何上下文中都能正常工作
+      window.location.href = `${path}${redirect}`;
     });
   };
   return {

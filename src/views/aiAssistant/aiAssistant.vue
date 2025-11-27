@@ -1908,18 +1908,22 @@ const initUserLocation = async () => {
     const location = await getLocationWithCache(false, false);
 
     if (location) {
-      // 构建位置信息对象
+      // 构建位置信息对象（即使没有地址信息，也传递经纬度）
       userLocationInfo.value = {
         latitude: location.latitude,
         longitude: location.longitude,
-        province: location.province,
-        city: location.city,
-        district: location.district,
-        address: location.address
+        province: location.province || undefined,
+        city: location.city || undefined,
+        district: location.district || undefined,
+        address: location.address || undefined
       };
 
       const locationDesc = getShortLocationDesc();
-      console.log("用户位置已获取:", locationDesc, userLocationInfo.value);
+      if (locationDesc) {
+        console.log("用户位置已获取:", locationDesc, userLocationInfo.value);
+      } else {
+        console.log("用户位置已获取（仅经纬度）:", userLocationInfo.value);
+      }
     } else {
       console.log("未能获取用户位置，AI将在对话中询问");
     }
@@ -1988,11 +1992,23 @@ const handleLocationClick = async () => {
         address: location.address
       };
 
-      const locationDesc = getShortLocationDesc();
+      // 直接从返回的location构建位置描述，而不是使用getShortLocationDesc
+      let locationDesc = "";
+      if (location.city && location.district) {
+        locationDesc = `${location.city}${location.district}`;
+      } else if (location.city) {
+        locationDesc = location.city;
+      } else if (location.province) {
+        locationDesc = location.province;
+      }
+
       showToast(`已定位到: ${locationDesc || "未知位置"}`);
+    } else {
+      showToast("获取位置失败，请检查定位权限");
     }
   } catch (error) {
     console.warn("获取位置失败:", error);
+    showToast("获取位置失败");
   }
 };
 </script>

@@ -5,15 +5,16 @@ const darkModeKey = "__dark_mode__";
 
 /**
  * 获取初始暗黑模式状态
- * 优先从localStorage读取用户设置，否则使用系统偏好
+ * 优先从localStorage读取用户设置，否则默认使用浅色模式
  */
 const getInitialDarkMode = (): boolean => {
   const stored = window.localStorage.getItem(darkModeKey);
   if (stored !== null) {
     return stored === "true";
   }
-  // 没有用户设置时，使用系统偏好
-  return window.matchMedia("(prefers-color-scheme: dark)").matches;
+  // 没有用户设置时，默认使用浅色模式（而非系统偏好）
+  // 这样新用户首次访问时会看到浅色主题
+  return false;
 };
 
 /**
