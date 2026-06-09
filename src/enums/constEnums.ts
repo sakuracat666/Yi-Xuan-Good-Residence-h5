@@ -142,14 +142,14 @@ export const PaymentStatusMap = [
 // 支付方式组合枚举
 export enum PayMethodCombination {
   NOT_SELECTED = 0,
-  BALANCE_ONLY = 1,
+  ALIPAY_ONLY = 1,
   WECHAT_ONLY = 2,
   MIXED = 3
 }
 
 export const PayMethodCombinationMap = [
   { label: "未选择", value: PayMethodCombination.NOT_SELECTED },
-  { label: "纯余额", value: PayMethodCombination.BALANCE_ONLY },
+  { label: "纯支付宝", value: PayMethodCombination.ALIPAY_ONLY },
   { label: "纯微信", value: PayMethodCombination.WECHAT_ONLY },
   { label: "混合支付", value: PayMethodCombination.MIXED }
 ];
@@ -165,6 +165,21 @@ export const RefundStatusMap = [
   { label: "处理中", value: RefundStatus.PROCESSING },
   { label: "退款成功", value: RefundStatus.SUCCESS },
   { label: "退款失败", value: RefundStatus.FAILED }
+];
+
+// 账单状态枚举
+export enum BillStatus {
+  WAITING = 0,
+  PAID = 1,
+  OVERDUE = 2,
+  CANCELED = 3
+}
+
+export const BillStatusMap = [
+  { label: "待支付", value: BillStatus.WAITING },
+  { label: "已支付", value: BillStatus.PAID },
+  { label: "已逾期", value: BillStatus.OVERDUE },
+  { label: "已取消", value: BillStatus.CANCELED }
 ];
 
 // 系统用户状态  "0": "禁用","1": "正常"

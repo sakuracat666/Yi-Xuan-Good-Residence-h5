@@ -1,48 +1,77 @@
 <template>
-  <van-popup v-model:show="popupVisible" round position="bottom" :style="{ height: '85%' }">
+  <van-popup
+    v-model:show="popupVisible"
+    round
+    position="bottom"
+    :style="{ height: '85%' }"
+  >
     <div class="payment-container">
       <div class="header">
         <div class="title">租约支付</div>
-        <van-icon name="close" @click="close" />
+        <van-icon name="close" @click.stop="close" />
       </div>
       <div class="content">
+        <!-- 账单期数信息 -->
+        <div v-if="billPeriodInfo" class="period-info">
+          <div class="period-badge">
+            第{{ billPeriodInfo.periodIndex }}期/共{{
+              billPeriodInfo.totalPeriods
+            }}期
+          </div>
+          <div
+            v-if="
+              billPeriodInfo.periodStartDate && billPeriodInfo.periodEndDate
+            "
+            class="period-date"
+          >
+            {{ billPeriodInfo.periodStartDate }} ~
+            {{ billPeriodInfo.periodEndDate }}
+          </div>
+        </div>
+
         <!-- 订单信息 -->
         <div class="order-info">
           <div class="label">订单标题</div>
-          <div class="value">{{ previewInfo?.leaseAgreementId ? '租约支付' : '-' }}</div>
+          <div class="value">
+            {{ previewInfo?.leaseAgreementId ? "租约支付" : "-" }}
+          </div>
         </div>
         <div class="order-info">
-          <div class="label">需支付金额</div>
-          <div class="amount">￥{{ (previewInfo?.totalAmount || 0).toFixed(2) }}</div>
+          <div class="label">{{ amountLabel }}</div>
+          <div class="amount">
+            ￥{{ (previewInfo?.totalAmount || 0).toFixed(2) }}
+          </div>
         </div>
+        <div
+          v-if="
+            previewInfo?.stage === 'RENT' &&
+            (previewInfo?.depositOffset || 0) > 0
+          "
+          class="deadline-text"
+        >
+          已抵扣押金：￥{{ (previewInfo?.depositOffset || 0).toFixed(2) }}
+        </div>
+        <div v-if="deadlineText" class="deadline-text">{{ deadlineText }}</div>
 
         <!-- 支付方式选择（未支付时显示） -->
         <div v-if="!payResult && previewInfo" class="pay-method-section">
           <div class="section-title">选择支付方式</div>
-          
-          <!-- 余额支付 -->
-          <div class="pay-option">
-            <van-checkbox v-model="useBalance" :disabled="!previewInfo.canUseBalance">
+
+          <!-- 支付宝支付 -->
+          <div class="pay-option" @click="selectAlipay">
+            <van-checkbox v-model="useAlipay">
               <div class="option-content">
-                <span class="option-label">余额支付</span>
-                <span class="option-balance">可用余额: ￥{{ previewInfo.userBalance.toFixed(2) }}</span>
+                <span class="option-label">支付宝支付</span>
+                <span class="option-desc">扫码或跳转支付宝完成支付</span>
               </div>
             </van-checkbox>
-            <div v-if="useBalance" class="amount-input">
-              <span>使用金额:</span>
-              <van-stepper
-                v-model="balanceAmount"
-                :min="0"
-                :max="maxBalanceAmount"
-                :step="0.01"
-                :decimal-length="2"
-                input-width="80px"
-              />
+            <div v-if="useAlipay" class="wechat-amount">
+              <span>支付金额: ￥{{ totalAmount.toFixed(2) }}</span>
             </div>
           </div>
 
           <!-- 微信支付 -->
-          <div class="pay-option">
+          <div class="pay-option" @click="selectWechat">
             <van-checkbox v-model="useWechat">
               <div class="option-content">
                 <span class="option-label">微信支付</span>
@@ -50,23 +79,7 @@
               </div>
             </van-checkbox>
             <div v-if="useWechat" class="wechat-amount">
-              <span>微信支付金额: ￥{{ wechatAmount.toFixed(2) }}</span>
-            </div>
-          </div>
-
-          <!-- 支付金额汇总 -->
-          <div class="pay-summary">
-            <div class="summary-row">
-              <span>余额支付:</span>
-              <span>￥{{ (useBalance ? balanceAmount : 0).toFixed(2) }}</span>
-            </div>
-            <div class="summary-row">
-              <span>微信支付:</span>
-              <span>￥{{ (useWechat ? wechatAmount : 0).toFixed(2) }}</span>
-            </div>
-            <div class="summary-row total">
-              <span>合计:</span>
-              <span>￥{{ totalPayAmount.toFixed(2) }}</span>
+              <span>支付金额: ￥{{ totalAmount.toFixed(2) }}</span>
             </div>
           </div>
 
@@ -80,7 +93,7 @@
             :disabled="!canPay"
             @click="handlePay"
           >
-            确认支付
+            {{ payButtonText }}
           </van-button>
         </div>
 
@@ -93,43 +106,97 @@
             </div>
             <div class="info-row">
               <span class="label">支付状态:</span>
-              <van-tag :type="payResult.status === PaymentStatus.SUCCESS ? 'success' : 'primary'">
-                {{ payResult.status === PaymentStatus.SUCCESS ? '已支付' : '待支付' }}
+              <van-tag
+                :type="
+                  payResult.status === PaymentStatus.SUCCESS
+                    ? 'success'
+                    : 'primary'
+                "
+              >
+                {{
+                  payResult.status === PaymentStatus.SUCCESS
+                    ? "已支付"
+                    : "待支付"
+                }}
               </van-tag>
             </div>
-            <div v-if="payResult.balanceAmount > 0" class="info-row">
-              <span class="label">余额支付:</span>
-              <span class="value">￥{{ payResult.balanceAmount.toFixed(2) }}</span>
-              <van-tag v-if="payResult.balancePaid" type="success" size="small">已扣款</van-tag>
+            <div v-if="payResult.alipayAmount > 0" class="info-row">
+              <span class="label">支付宝支付:</span>
+              <span class="value"
+                >￥{{ payResult.alipayAmount.toFixed(2) }}</span
+              >
             </div>
             <div v-if="payResult.wechatAmount > 0" class="info-row">
               <span class="label">微信支付:</span>
-              <span class="value">￥{{ payResult.wechatAmount.toFixed(2) }}</span>
+              <span class="value"
+                >￥{{ payResult.wechatAmount.toFixed(2) }}</span
+              >
             </div>
           </div>
 
-          <!-- 微信支付二维码 -->
-          <div v-if="payResult.needWechatPay && payResult.status !== PaymentStatus.SUCCESS" class="qr-section">
-            <div class="tips">{{ payResult.message || '请使用微信扫码完成支付' }}</div>
-            <van-image :src="payResult.wechatCodeUrl" fit="contain" class="qr-image">
-              <template #error>
-                <div class="qr-placeholder">二维码加载失败</div>
-              </template>
-            </van-image>
-            <van-button
-              class="mock-btn"
-              type="primary"
-              block
-              round
-              :loading="mockLoading"
-              @click="handleMockWechatPay"
-            >
-              我已完成微信支付
-            </van-button>
+          <!-- 支付二维码 -->
+          <div
+            v-if="payResult.status !== PaymentStatus.SUCCESS"
+            class="qr-section"
+          >
+            <div class="tips">{{ payResult.message || "请完成支付" }}</div>
+
+            <div v-if="payResult.needAlipayPay" class="qr-block">
+              <div class="qr-title">支付宝支付</div>
+              <van-image
+                :src="payResult.alipayCodeUrl"
+                fit="contain"
+                class="qr-image"
+              >
+                <template #error>
+                  <div class="qr-placeholder">二维码加载失败</div>
+                </template>
+              </van-image>
+              <van-button
+                class="mock-btn"
+                type="primary"
+                block
+                round
+                :loading="mockLoading"
+                :disabled="mockAlipayConfirmed"
+                @click="handleMockAlipayPay"
+              >
+                {{
+                  mockAlipayConfirmed ? "支付宝已确认" : "我已完成支付宝支付"
+                }}
+              </van-button>
+            </div>
+
+            <div v-if="payResult.needWechatPay" class="qr-block">
+              <div class="qr-title">微信支付</div>
+              <van-image
+                :src="payResult.wechatCodeUrl"
+                fit="contain"
+                class="qr-image"
+              >
+                <template #error>
+                  <div class="qr-placeholder">二维码加载失败</div>
+                </template>
+              </van-image>
+              <van-button
+                class="mock-btn"
+                type="primary"
+                block
+                round
+                :loading="mockLoading"
+                :disabled="mockWechatConfirmed"
+                @click="handleMockWechatPay"
+              >
+                {{ mockWechatConfirmed ? "微信已确认" : "我已完成微信支付" }}
+              </van-button>
+            </div>
           </div>
 
-          <!-- 纯余额支付成功 -->
-          <div v-if="payResult.status === PaymentStatus.SUCCESS" class="success-section">
+          <!-- 支付成功 -->
+          <div
+            v-if="payResult.status === PaymentStatus.SUCCESS"
+            class="success-section"
+          >
             <van-icon name="checked" color="#07c160" size="60" />
             <div class="success-text">支付成功</div>
           </div>
@@ -156,11 +223,27 @@ interface PaymentDialogProps {
   payResult?: UnifiedPayResponse;
   payLoading?: boolean;
   mockLoading?: boolean;
+  /** 账单期数信息 */
+  billPeriodInfo?: {
+    periodIndex: number;
+    totalPeriods: number;
+    periodStartDate?: string;
+    periodEndDate?: string;
+  };
 }
 
 interface PaymentDialogEmits {
   (e: "update:modelValue", value: boolean): void;
-  (e: "pay", payload: { useBalance: boolean; balanceAmount: number; useWechat: boolean; wechatAmount: number }): void;
+  (
+    e: "pay",
+    payload: {
+      useAlipay: boolean;
+      alipayAmount: number;
+      useWechat: boolean;
+      wechatAmount: number;
+    }
+  ): void;
+  (e: "mock-alipay-pay"): void;
   (e: "mock-wechat-pay"): void;
 }
 
@@ -168,48 +251,65 @@ const props = defineProps<PaymentDialogProps>();
 const emit = defineEmits<PaymentDialogEmits>();
 
 // 支付方式选择
-const useBalance = ref(false);
-const useWechat = ref(true);
-const balanceAmount = ref(0);
+const useAlipay = ref(true);
+const useWechat = ref(false);
+const mockAlipayConfirmed = ref(false);
+const mockWechatConfirmed = ref(false);
 
 const popupVisible = computed({
   get: () => props.modelValue,
   set: value => emit("update:modelValue", value)
 });
 
-// 最大可用余额（不超过订单金额和用户余额）
-const maxBalanceAmount = computed(() => {
-  if (!props.previewInfo) return 0;
-  return Math.min(props.previewInfo.userBalance, props.previewInfo.totalAmount);
+const totalAmount = computed(() => props.previewInfo?.totalAmount ?? 0);
+
+const amountLabel = computed(() => {
+  if (!props.previewInfo) return "需支付金额";
+  if (props.previewInfo.stage === "DEPOSIT") return "应付押金";
+  if (props.previewInfo.stage === "RENT") return "应付租金";
+  if (props.previewInfo.stage === "RENT_OVERDUE") return "应付租金";
+  return "需支付金额";
 });
 
-// 微信支付金额（订单总额减去余额支付金额）
-const wechatAmount = computed(() => {
-  if (!props.previewInfo) return 0;
-  const total = props.previewInfo.totalAmount;
-  const balance = useBalance.value ? balanceAmount.value : 0;
-  return Math.max(0, total - balance);
+const payButtonText = computed(() => {
+  if (!props.previewInfo) return "确认支付";
+  if (props.previewInfo.stage === "DEPOSIT") return "支付押金";
+  if (props.previewInfo.stage === "RENT") return "支付租金";
+  if (props.previewInfo.stage === "RENT_OVERDUE") return "租金已逾期";
+  return "确认支付";
 });
 
-// 总支付金额
-const totalPayAmount = computed(() => {
-  const balance = useBalance.value ? balanceAmount.value : 0;
-  const wechat = useWechat.value ? wechatAmount.value : 0;
-  return balance + wechat;
+const deadlineText = computed(() => {
+  if (!props.previewInfo) return "";
+  if (!props.previewInfo.payDeadline) return "";
+  if (
+    props.previewInfo.stage === "RENT" ||
+    props.previewInfo.stage === "RENT_OVERDUE"
+  ) {
+    return `请在 ${props.previewInfo.payDeadline} 前完成租金支付`;
+  }
+  return "";
 });
 
 // 是否可以支付
 const canPay = computed(() => {
   if (!props.previewInfo) return false;
-  // 至少选择一种支付方式
-  if (!useBalance.value && !useWechat.value) return false;
-  // 支付金额必须等于订单金额
-  return Math.abs(totalPayAmount.value - props.previewInfo.totalAmount) < 0.01;
+  if (!props.previewInfo.canPay) return false;
+  if ((props.previewInfo.totalAmount || 0) <= 0) return false;
+  return useAlipay.value || useWechat.value;
 });
 
 // 关闭弹窗
 const close = () => {
-  emit("update:modelValue", false);
+  popupVisible.value = false;
+};
+
+const selectAlipay = () => {
+  useAlipay.value = true;
+};
+
+const selectWechat = () => {
+  useWechat.value = true;
 };
 
 // 提交支付
@@ -218,70 +318,69 @@ const handlePay = () => {
     showToast({ type: "fail", message: "订单信息加载中，请稍后" });
     return;
   }
+  if (!props.previewInfo.canPay) {
+    showToast({ type: "fail", message: "当前暂不可支付" });
+    return;
+  }
+  if ((props.previewInfo.totalAmount || 0) <= 0) {
+    showToast({ type: "success", message: "当前暂无应付费用" });
+    return;
+  }
   if (!canPay.value) {
     showToast({ type: "fail", message: "请选择正确的支付方式和金额" });
     return;
   }
+
+  const amountTotal = props.previewInfo.totalAmount;
   emit("pay", {
-    useBalance: useBalance.value,
-    balanceAmount: useBalance.value ? balanceAmount.value : 0,
+    useAlipay: useAlipay.value,
+    alipayAmount: useAlipay.value ? amountTotal : 0,
     useWechat: useWechat.value,
-    wechatAmount: useWechat.value ? wechatAmount.value : 0
+    wechatAmount: useWechat.value ? amountTotal : 0
   });
+};
+
+// 模拟支付宝支付成功
+const handleMockAlipayPay = () => {
+  mockAlipayConfirmed.value = true;
+  emit("mock-alipay-pay");
 };
 
 // 模拟微信支付成功
 const handleMockWechatPay = () => {
+  mockWechatConfirmed.value = true;
   emit("mock-wechat-pay");
 };
 
 // 监听弹窗显示，初始化支付方式
 watch(popupVisible, visible => {
   if (visible && props.previewInfo) {
-    // 根据预览信息初始化支付方式
-    if (props.previewInfo.canFullBalancePay) {
-      // 余额充足，默认使用余额支付
-      useBalance.value = true;
-      useWechat.value = false;
-      balanceAmount.value = props.previewInfo.totalAmount;
-    } else if (props.previewInfo.canUseBalance && props.previewInfo.userBalance > 0) {
-      // 余额不足但有余额，默认混合支付
-      useBalance.value = true;
-      useWechat.value = true;
-      balanceAmount.value = props.previewInfo.userBalance;
-    } else {
-      // 无余额，默认微信支付
-      useBalance.value = false;
-      useWechat.value = true;
-      balanceAmount.value = 0;
-    }
+    mockAlipayConfirmed.value = false;
+    mockWechatConfirmed.value = false;
+
+    useAlipay.value = true;
+    useWechat.value = false;
   }
 });
 
-// 监听余额选择变化
-watch(useBalance, value => {
-  if (!value) {
-    balanceAmount.value = 0;
-    // 如果取消余额支付，自动选择微信支付
-    if (!useWechat.value) {
-      useWechat.value = true;
-    }
-  } else if (props.previewInfo) {
-    // 选择余额支付时，默认使用建议金额
-    balanceAmount.value = props.previewInfo.suggestBalanceAmount;
+watch(useAlipay, value => {
+  if (value) {
+    useWechat.value = false;
+    return;
+  }
+  if (!useWechat.value) {
+    useWechat.value = true;
   }
 });
 
 // 监听微信支付选择变化
 watch(useWechat, value => {
-  if (!value && !useBalance.value) {
-    // 如果取消微信支付且没有选择余额，自动选择余额支付
-    if (props.previewInfo?.canUseBalance) {
-      useBalance.value = true;
-    } else {
-      // 如果不能使用余额，恢复微信支付
-      useWechat.value = true;
-    }
+  if (value) {
+    useAlipay.value = false;
+    return;
+  }
+  if (!useAlipay.value) {
+    useAlipay.value = true;
   }
 });
 </script>
@@ -308,6 +407,25 @@ watch(useWechat, value => {
     overflow-y: auto;
   }
 
+  .period-info {
+    background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    color: #fff;
+
+    .period-badge {
+      font-size: 16px;
+      font-weight: 600;
+      margin-bottom: 8px;
+    }
+
+    .period-date {
+      font-size: 13px;
+      opacity: 0.85;
+    }
+  }
+
   .order-info {
     display: flex;
     justify-content: space-between;
@@ -331,6 +449,12 @@ watch(useWechat, value => {
       color: #1989fa;
       font-weight: 600;
     }
+  }
+
+  .deadline-text {
+    margin-top: 8px;
+    font-size: 13px;
+    color: #ff976a;
   }
 
   .pay-method-section {
@@ -449,6 +573,24 @@ watch(useWechat, value => {
       font-size: 14px;
       color: #666;
       margin-bottom: 16px;
+    }
+
+    .qr-block {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .qr-block + .qr-block {
+      margin-top: 24px;
+    }
+
+    .qr-title {
+      font-size: 15px;
+      font-weight: 600;
+      color: #333;
+      margin-bottom: 12px;
     }
 
     .qr-image {

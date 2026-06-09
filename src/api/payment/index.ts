@@ -7,7 +7,6 @@ import type {
   PaymentPreviewVo,
   UnifiedPayRequest,
   UnifiedPayResponse,
-  UserBalanceVo,
   RefundRequest,
   RefundResponse
 } from "./types";
@@ -53,12 +52,22 @@ export function getPaymentPreview(leaseAgreementId: number | string) {
 
 /**
  * 统一支付接口
- * 支持纯余额、纯微信、混合支付三种方式
+ * 支持纯支付宝、纯微信、混合支付三种方式
  */
 export function unifiedPay(payload: UnifiedPayRequest) {
   return http.post<ResultData<UnifiedPayResponse>>(
     "/app/payment/unified/pay",
     payload
+  );
+}
+
+/**
+ * 模拟支付宝支付成功回调
+ * 用于测试，实际项目中由支付宝服务器回调
+ */
+export function mockAlipayPayCallback(orderNo: string) {
+  return http.post<ResultData>(
+    `/app/payment/unified/alipay/callback/${orderNo}`
   );
 }
 
@@ -89,15 +98,6 @@ export function applyRefund(payload: RefundRequest) {
 export function getRefundStatus(refundNo: string) {
   return http.get<ResultData<RefundResponse>>(
     `/app/payment/unified/refund/${refundNo}`
-  );
-}
-
-/**
- * 获取用户余额信息
- */
-export function getUserBalance() {
-  return http.get<ResultData<UserBalanceVo>>(
-    "/app/payment/unified/balance"
   );
 }
 

@@ -94,6 +94,16 @@ const routes: Array<RouteRecordRaw> = [
     }
   },
   {
+    name: "BillList",
+    path: "/billList",
+    component: () => import("@/views/billList/billList.vue"),
+    meta: {
+      title: "账单明细",
+      noCache: true,
+      isShowNavBar: true
+    }
+  },
+  {
     name: "Agreement",
     path: "/agreement",
     component: () => import("@/views/agreement/agreement.vue"),

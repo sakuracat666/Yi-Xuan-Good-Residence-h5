@@ -103,7 +103,7 @@ export const useRepairStore = defineStore({
         }
 
         const queryParams = {
-          page: this.currentPage,
+          current: this.currentPage,
           size: this.pageSize,
           status: normalizedStatus
         };

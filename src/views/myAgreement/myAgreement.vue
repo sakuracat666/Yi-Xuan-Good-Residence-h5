@@ -20,6 +20,16 @@
               `${item.leaseStartDate} 至 ${item.leaseEndDate}`
             }}</span>
           </div>
+          <div
+            v-if="item.paymentStatus === PaymentStatus.WAITING"
+            class="payment-hint"
+            @click.stop="goPayRemainingRent(item)"
+          >
+            <span class="payment-hint-text">{{
+              getPaymentHintText(item)
+            }}</span>
+            <van-icon name="arrow" />
+          </div>
         </template>
         <!--      tag-->
         <template #tag>
@@ -93,52 +103,73 @@
         </template>
         <template #footer>
           <div class="absolute bottom-[7px] right-[15px]" @click.stop>
-            <van-button
-              v-if="item.leaseStatus === AgreementStatus.SIGNED"
-              size="mini"
-              plain
-              type="primary"
-              @click="
-                goAgreementDetail(item, {
-                  isEdit: true,
-                  isRenew: true,
-                  isAdd: true
-                })
-              "
-              >续约</van-button
-            >
-            <van-button
-              v-if="item.leaseStatus === AgreementStatus.RENEW_TO_BE_CONFIRMED"
-              size="mini"
-              type="primary"
-              plain
-              @click="
-                goAgreementDetail(item, {
-                  isRenew: true,
-                  isEdit: true,
-                  isAdd: false
-                })
-              "
-              >修改</van-button
-            >
-            <van-button
-              v-if="item.leaseStatus === AgreementStatus.WAITING"
-              size="mini"
-              type="primary"
-              plain
-              @click="
-                goAgreementDetail(item, { isEdit: true, isConfirm: true })
-              "
-              >确认</van-button
-            >
-            <van-button
-              v-if="item.leaseStatus === AgreementStatus.SIGNED"
-              size="mini"
-              plain
-              type="danger"
-              @click="rentRefundHandle(item)"
-              >提前退租</van-button
-            >
+            <div class="footer-actions">
+              <van-button
+                v-if="
+                  item.sourceType === AgreementSource.NEW &&
+                  item.leaseStatus === AgreementStatus.SIGNED &&
+                  item.paymentStatus === PaymentStatus.WAITING
+                "
+                size="mini"
+                type="primary"
+                round
+                @click="goPayRemainingRent(item)"
+                >支付剩余租金</van-button
+              >
+
+              <van-button
+                v-if="item.leaseStatus === AgreementStatus.SIGNED"
+                size="mini"
+                plain
+                type="primary"
+                round
+                @click="
+                  goAgreementDetail(item, {
+                    isEdit: true,
+                    isRenew: true,
+                    isAdd: true
+                  })
+                "
+                >续约</van-button
+              >
+              <van-button
+                v-if="
+                  item.leaseStatus === AgreementStatus.RENEW_TO_BE_CONFIRMED
+                "
+                size="mini"
+                type="primary"
+                plain
+                round
+                @click="
+                  goAgreementDetail(item, {
+                    isRenew: true,
+                    isEdit: true,
+                    isAdd: false
+                  })
+                "
+                >修改</van-button
+              >
+              <van-button
+                v-if="item.leaseStatus === AgreementStatus.WAITING"
+                size="mini"
+                type="primary"
+                plain
+                round
+                @click="
+                  goAgreementDetail(item, { isEdit: true, isConfirm: true })
+                "
+                >确认</van-button
+              >
+              <van-button
+                v-if="item.leaseStatus === AgreementStatus.SIGNED"
+                size="mini"
+                plain
+                type="danger"
+                round
+                @click="rentRefundHandle(item)"
+                >提前退租</van-button
+              >
+            </div>
           </div>
         </template>
       </van-card>
@@ -158,10 +189,12 @@ import { getMyAgreementList, saveOrUpdateAgreement } from "@/api/search";
 import { showConfirmDialog, showToast } from "vant";
 import {
   AgreementSourceMap,
+  AgreementSource,
   AgreementStatus,
   AgreementStatusMap,
   getLabelByValue
 } from "@/enums/constEnums";
+import { PaymentStatus } from "@/enums/constEnums";
 
 const router = useRouter();
 // 租约列表
@@ -180,6 +213,29 @@ const goAgreementDetail = (
     path: "/agreement",
     query: { id: item.id, ...query }
   });
+};
+
+const goPayRemainingRent = (item: AgreementItemInterface) => {
+  router.push({
+    path: "/agreement",
+    query: { id: item.id, autoPay: true }
+  });
+};
+
+const getPaymentHintText = (item: AgreementItemInterface) => {
+  if (item.paymentStatus !== PaymentStatus.WAITING) {
+    return "";
+  }
+  if (item.sourceType === AgreementSource.RENEW) {
+    return "续约房租未支付，点击立即支付";
+  }
+  if (item.leaseStatus === AgreementStatus.SIGNED) {
+    return "该房间尾款未支付，点击立即支付";
+  }
+  if (item.leaseStatus === AgreementStatus.WAITING) {
+    return "押金尚未支付，点击立即支付";
+  }
+  return "当前仍有未支付金额，点击立即支付";
 };
 // 提前退租
 const rentRefundHandle = (item: AgreementItemInterface) => {
@@ -214,6 +270,32 @@ onMounted(async () => {
   min-height: 100vh;
   background: var(--gradient-bg-light);
   padding-bottom: var(--spacing-xl);
+}
+
+.footer-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  justify-content: flex-end;
+  align-items: center;
+}
+
+.payment-hint {
+  margin-top: 6px;
+  padding: 6px 8px;
+  border-radius: 10px;
+  background: rgba(255, 250, 235, 1);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  color: #b26a00;
+}
+
+.payment-hint-text {
+  flex: 1;
+  font-size: 12px;
+  line-height: 16px;
 }
 
 :global(.dark) {

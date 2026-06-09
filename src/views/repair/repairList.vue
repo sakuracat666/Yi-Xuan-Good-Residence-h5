@@ -135,7 +135,7 @@ const router = useRouter();
 const repairStore = useRepairStore();
 
 // 当前激活的标签页
-const activeTab = ref<string>("");
+const activeTab = ref<string | number>("");
 
 // 获取报修列表
 const fetchRepairList = async () => {

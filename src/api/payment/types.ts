@@ -19,22 +19,25 @@ export interface PaymentCreatePayload {
 }
 
 // 支付预览信息
+export type PaymentStage = "DEPOSIT" | "RENT" | "NONE" | "RENT_OVERDUE";
+
 export interface PaymentPreviewVo {
   leaseAgreementId: number | string;
   totalAmount: number;
-  userBalance: number;
-  canUseBalance: boolean;
-  suggestBalanceAmount: number;
-  suggestWechatAmount: number;
-  canFullBalancePay: boolean;
+  depositAmount: number;
+  rentAmount: number;
+  depositOffset?: number;
+  stage: PaymentStage;
+  canPay: boolean;
+  payDeadline?: string;
 }
 
 // 统一支付请求参数
 export interface UnifiedPayRequest {
   leaseAgreementId: number | string;
   scene?: string;
-  useBalance: boolean;
-  balanceAmount?: number;
+  useAlipay: boolean;
+  alipayAmount?: number;
   useWechat: boolean;
   wechatAmount?: number;
 }
@@ -44,25 +47,18 @@ export interface UnifiedPayResponse {
   paymentOrderId: number | string;
   orderNo: string;
   amountTotal: number;
-  balanceAmount: number;
+  alipayAmount: number;
   wechatAmount: number;
   payMethod: PayMethodCombination;
   status: PaymentStatus;
-  balancePaid: boolean;
+  alipayPaid: boolean;
+  needAlipayPay: boolean;
+  alipayH5Url?: string;
+  alipayCodeUrl?: string;
   needWechatPay: boolean;
   wechatH5Url?: string;
   wechatCodeUrl?: string;
   message?: string;
-}
-
-// 用户余额信息
-export interface UserBalanceVo {
-  userId: number | string;
-  balance: number;
-  frozenAmount: number;
-  totalRecharge: number;
-  totalConsume: number;
-  totalRefund: number;
 }
 
 // 退款请求参数
@@ -76,7 +72,7 @@ export interface RefundResponse {
   refundNo: string;
   originalOrderNo: string;
   refundAmount: number;
-  balanceRefund: number;
+  alipayRefund: number;
   wechatRefund: number;
   status: RefundStatus;
   refundTime?: string;

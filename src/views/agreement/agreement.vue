@@ -1,6 +1,18 @@
 <template>
   <van-skeleton :row="20" :loading="!agreementDetailInfo?.roomId">
     <div class="page-container min-h-[100vh] py-[15px]">
+      <van-cell-group
+        v-if="paymentHintVisible"
+        inset
+        class="mx-[20px] mb-[10px] payment-hint-group"
+      >
+        <van-cell
+          :title="paymentHintText"
+          :label="paymentHintLabel"
+          is-link
+          @click="handlePaymentHintClick"
+        />
+      </van-cell-group>
       <!--    签约公寓-->
       <div>
         <div class="base-info-title main-container py-[4px]">签约公寓</div>
@@ -205,7 +217,10 @@
         </van-button>
 
         <van-button
-          v-if="agreementDetailInfo.paymentStatus === PaymentStatus.WAITING"
+          v-if="
+            agreementDetailInfo.paymentStatus === PaymentStatus.WAITING &&
+            !paymentHintVisible
+          "
           type="success"
           block
           round
@@ -225,6 +240,7 @@
     :pay-loading="payLoading"
     :mock-loading="mockPayLoading"
     @pay="handlePay"
+    @mock-alipay-pay="handleMockAlipayPay"
     @mock-wechat-pay="handleMockWechatPay"
   />
 </template>
@@ -253,10 +269,15 @@ import PaymentDialog from "./components/PaymentDialog.vue";
 import {
   getPaymentPreview,
   unifiedPay,
+  mockAlipayPayCallback,
   mockWechatPayCallback,
   getPaymentOrder
 } from "@/api/payment";
-import type { PaymentPreviewVo, UnifiedPayResponse } from "@/api/payment/types";
+import type {
+  PaymentPreviewVo,
+  PaymentStage,
+  UnifiedPayResponse
+} from "@/api/payment/types";
 const route = useRoute();
 const router = useRouter();
 // 是否允许修改
@@ -360,6 +381,71 @@ const paymentPreviewInfo = ref<PaymentPreviewVo>();
 const paymentResult = ref<UnifiedPayResponse>();
 const payLoading = ref(false);
 const mockPayLoading = ref(false);
+const lastPayStage = ref<PaymentStage>();
+
+const paymentHintVisible = computed(() => {
+  const preview = paymentPreviewInfo.value;
+  if (!preview) return false;
+  if (preview.stage === "NONE") return false;
+  if (preview.stage === "RENT_OVERDUE") return true;
+  return (preview.totalAmount || 0) > 0;
+});
+
+const paymentHintText = computed(() => {
+  const preview = paymentPreviewInfo.value;
+  if (!preview) return "";
+  if (preview.stage === "DEPOSIT") return "押金尚未支付，点击立即支付";
+  if (preview.stage === "RENT_OVERDUE") return "房租已逾期，请尽快处理";
+  if (preview.stage === "RENT") {
+    if (agreementDetailInfo.value.sourceType === AgreementSource.RENEW) {
+      return "续约房租未支付，点击立即支付";
+    }
+    if ((preview.depositOffset || 0) > 0) {
+      return "该房间尾款未支付，点击立即支付";
+    }
+    return "房租尚未支付，点击立即支付";
+  }
+  return "当前仍有未支付金额，点击立即支付";
+});
+
+const paymentHintLabel = computed(() => {
+  const preview = paymentPreviewInfo.value;
+  if (!preview) return "";
+  const amount = (preview.totalAmount || 0).toFixed(2);
+  if (preview.stage === "RENT" || preview.stage === "RENT_OVERDUE") {
+    const offset =
+      (preview.depositOffset || 0) > 0
+        ? `，已抵扣押金￥${(preview.depositOffset || 0).toFixed(2)}`
+        : "";
+    const deadline = preview.payDeadline
+      ? `，截止：${preview.payDeadline}`
+      : "";
+    return `应付￥${amount}${offset}${deadline}`;
+  }
+  return `应付￥${amount}`;
+});
+
+const handlePaymentHintClick = () => {
+  const preview = paymentPreviewInfo.value;
+  if (!preview) return;
+  if (preview.stage === "RENT_OVERDUE" || !preview.canPay) {
+    showToast({ type: "fail", message: "当前暂不可线上支付" });
+    return;
+  }
+  openPaymentDialog();
+};
+
+const refreshPaymentPreview = async () => {
+  if (!agreementDetailInfo.value.id || isAllowEdit.value) {
+    return;
+  }
+  try {
+    const { data } = await getPaymentPreview(agreementDetailInfo.value.id);
+    paymentPreviewInfo.value = data;
+  } catch (error) {
+    console.error(error);
+  }
+};
 
 /**
  * 打开支付弹窗，获取支付预览信息
@@ -374,7 +460,29 @@ const openPaymentDialog = async () => {
     paymentResult.value = undefined;
     // 获取支付预览信息
     const { data } = await getPaymentPreview(agreementDetailInfo.value.id);
+    if ((data.totalAmount || 0) <= 0) {
+      showToast({ type: "success", message: "当前暂无应付费用" });
+      return;
+    }
+    if (data.stage === "NONE") {
+      showToast({ type: "success", message: "当前暂无应付费用" });
+      return;
+    }
+    if (!data.canPay) {
+      showToast({ type: "fail", message: "当前暂不可支付" });
+      return;
+    }
+    if (data.stage === "RENT_OVERDUE") {
+      showToast({
+        type: "fail",
+        message: data.payDeadline
+          ? `超过租金补缴期限（${data.payDeadline}）`
+          : "超过租金补缴期限"
+      });
+      return;
+    }
     paymentPreviewInfo.value = data;
+    lastPayStage.value = data.stage;
     paymentDialogVisible.value = true;
   } catch (error) {
     console.error(error);
@@ -406,7 +514,11 @@ const pollPaymentResult = (orderNo: string) => {
           paymentResult.value.status = PaymentStatus.SUCCESS;
         }
         await getAgreementDetailHandle();
-        showToast({ type: "success", message: "支付成功" });
+        showToast({
+          type: "success",
+          message:
+            lastPayStage.value === "DEPOSIT" ? "押金支付成功" : "支付成功"
+        });
         setTimeout(() => {
           paymentDialogVisible.value = false;
         }, 1500);
@@ -421,8 +533,8 @@ const pollPaymentResult = (orderNo: string) => {
  * 处理支付提交
  */
 const handlePay = async (payload: {
-  useBalance: boolean;
-  balanceAmount: number;
+  useAlipay: boolean;
+  alipayAmount: number;
   useWechat: boolean;
   wechatAmount: number;
 }) => {
@@ -431,25 +543,21 @@ const handlePay = async (payload: {
   }
   try {
     payLoading.value = true;
+    lastPayStage.value = paymentPreviewInfo.value?.stage;
     const { data } = await unifiedPay({
       leaseAgreementId: agreementDetailInfo.value.id,
       scene: "租约支付",
-      useBalance: payload.useBalance,
-      balanceAmount: payload.balanceAmount,
+      useAlipay: payload.useAlipay,
+      alipayAmount: payload.alipayAmount,
       useWechat: payload.useWechat,
       wechatAmount: payload.wechatAmount
     });
     paymentResult.value = data;
 
-    // 如果是纯余额支付且已成功
-    if (data.status === PaymentStatus.SUCCESS) {
-      await getAgreementDetailHandle();
-      showToast({ type: "success", message: "支付成功" });
-      setTimeout(() => {
-        paymentDialogVisible.value = false;
-      }, 1500);
-    } else if (data.needWechatPay) {
-      // 需要微信支付，开始轮询
+    if (
+      data.status !== PaymentStatus.SUCCESS &&
+      (data.needAlipayPay || data.needWechatPay)
+    ) {
       pollPaymentResult(data.orderNo);
     }
   } catch (error) {
@@ -457,6 +565,36 @@ const handlePay = async (payload: {
     showToast({ type: "fail", message: "支付失败，请重试" });
   } finally {
     payLoading.value = false;
+  }
+};
+
+/**
+ * 模拟支付宝支付成功
+ */
+const handleMockAlipayPay = async () => {
+  if (!paymentResult.value) {
+    return;
+  }
+  try {
+    mockPayLoading.value = true;
+    await mockAlipayPayCallback(paymentResult.value.orderNo);
+    const { data } = await getPaymentOrder(paymentResult.value.orderNo);
+    if (data.status === PaymentStatus.SUCCESS) {
+      clearPoll();
+      await getAgreementDetailHandle();
+      showToast({
+        type: "success",
+        message: lastPayStage.value === "DEPOSIT" ? "押金支付成功" : "支付成功"
+      });
+      setTimeout(() => {
+        paymentDialogVisible.value = false;
+      }, 1500);
+    }
+  } catch (error) {
+    console.error(error);
+    showToast({ type: "fail", message: "支付确认失败" });
+  } finally {
+    mockPayLoading.value = false;
   }
 };
 
@@ -470,14 +608,18 @@ const handleMockWechatPay = async () => {
   try {
     mockPayLoading.value = true;
     await mockWechatPayCallback(paymentResult.value.orderNo);
-    // 更新支付结果状态
-    paymentResult.value.status = PaymentStatus.SUCCESS;
-    await getAgreementDetailHandle();
-    showToast({ type: "success", message: "支付成功" });
-    clearPoll();
-    setTimeout(() => {
-      paymentDialogVisible.value = false;
-    }, 1500);
+    const { data } = await getPaymentOrder(paymentResult.value.orderNo);
+    if (data.status === PaymentStatus.SUCCESS) {
+      clearPoll();
+      await getAgreementDetailHandle();
+      showToast({
+        type: "success",
+        message: lastPayStage.value === "DEPOSIT" ? "押金支付成功" : "支付成功"
+      });
+      setTimeout(() => {
+        paymentDialogVisible.value = false;
+      }, 1500);
+    }
   } catch (error) {
     console.error(error);
     showToast({ type: "fail", message: "支付确认失败" });
@@ -592,6 +734,8 @@ const getAgreementDetailHandle = async () => {
   }
   //   确认入口仅用于跳转支付，不提前修改租约状态
 
+  await refreshPaymentPreview();
+
   // 如果是从首页待支付入口进入，并且当前租约为待支付，则自动拉起支付弹窗
   if (
     autoPayFromHome.value &&
@@ -697,6 +841,10 @@ onMounted(async () => {
 }
 ::v-deep .van-card {
   background: var(--van-background-2) !important;
+}
+
+.payment-hint-group :global(.van-cell) {
+  background: rgba(255, 250, 235, 1);
 }
 
 // 确认签约按钮样式

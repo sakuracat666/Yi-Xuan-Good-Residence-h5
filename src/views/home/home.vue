@@ -42,12 +42,73 @@
       <div class="home-welcome-right" @click="goProfile">
         <van-image
           round
-          width="64px"
-          height="64px"
+          width="56px"
+          height="56px"
           :src="userStore.userInfo?.avatarUrl || defaultAvatarUrl"
           class="home-avatar"
         />
       </div>
+    </div>
+
+    <!-- 推荐房源轮播图 -->
+    <div class="home-section glass-light">
+      <div class="home-section-header">
+        <div class="home-section-title">为你推荐</div>
+        <div class="home-section-action" @click="goSearch">去找房</div>
+      </div>
+      <div v-if="loadingRecommend" class="home-recommend-loading">
+        正在为你加载推荐房源...
+      </div>
+      <div v-else-if="recommendRooms.length" class="home-recommend-carousel">
+        <van-swipe
+          class="recommend-swipe"
+          :autoplay="4000"
+          :show-indicators="recommendRooms.length > 1"
+          indicator-color="white"
+          loop
+        >
+          <van-swipe-item
+            v-for="(item, index) in recommendRooms"
+            :key="item.id"
+          >
+            <div class="recommend-slide" @click="goRoomDetail(item.id)">
+              <div class="recommend-image-wrapper">
+                <van-image
+                  :src="item.graphVoList?.[0]?.url || ''"
+                  fit="cover"
+                  class="recommend-image"
+                >
+                  <template v-slot:error>
+                    <div class="image-placeholder">
+                      <van-icon name="photo-fail" size="32" color="#c8c9cc" />
+                    </div>
+                  </template>
+                </van-image>
+                <div class="recommend-tag" v-if="index === 0">精品推荐</div>
+              </div>
+              <div class="recommend-info">
+                <div class="recommend-title">
+                  {{ item.apartmentInfo?.name }} {{ item.roomNumber }}房间
+                </div>
+                <div class="recommend-location">
+                  <van-icon name="location-o" size="12" />
+                  <span
+                    >{{ item.apartmentInfo?.provinceName
+                    }}{{ item.apartmentInfo?.cityName
+                    }}{{ item.apartmentInfo?.districtName }}</span
+                  >
+                </div>
+                <div class="recommend-price">
+                  <span class="price-symbol">￥</span>
+                  <span class="price-value">{{ item.rent }}</span>
+                  <span class="price-unit">/月</span>
+                </div>
+              </div>
+            </div>
+          </van-swipe-item>
+        </van-swipe>
+      </div>
+      <van-empty v-else description="暂无推荐房源" />
     </div>
 
     <!-- 快捷入口卡片 -->
@@ -63,36 +124,16 @@
           @click="goPath(item.path)"
         >
           <div class="home-quick-icon">
-            <SvgIcon v-if="item.icon" :name="item.icon" size="28" />
+            <SvgIcon v-if="item.icon" :name="item.icon" size="22" />
             <van-icon
               v-else-if="item.vantIcon"
               :name="item.vantIcon"
-              size="24"
+              size="20"
             />
           </div>
           <div class="home-quick-text">{{ item.name }}</div>
         </div>
       </div>
-    </div>
-
-    <!-- 推荐房源卡片 -->
-    <div class="home-section glass-light">
-      <div class="home-section-header">
-        <div class="home-section-title">为你推荐</div>
-        <div class="home-section-action" @click="goSearch">去找房</div>
-      </div>
-      <div v-if="loadingRecommend" class="home-recommend-loading">
-        正在为你加载推荐房源...
-      </div>
-      <div v-else-if="recommendRooms.length" class="home-recommend-list">
-        <RoomCard
-          v-for="item in recommendRooms"
-          :key="item.id"
-          :data="item"
-          :is-collected="false"
-        />
-      </div>
-      <van-empty v-else description="暂无推荐房源" />
     </div>
   </div>
 </template>
@@ -104,7 +145,6 @@ import defaultAvatarUrl from "../../../public/favicon.ico";
 import { useUserStore } from "@/store/modules/user";
 import { getRoomList } from "@/api/search";
 import type { RoomInterface, RoomListQueryInterface } from "@/api/search/types";
-import RoomCard from "@/components/RoomCard/RoomCard.vue";
 import { getHomePendingPayment } from "@/api/payment";
 import type { HomePendingPayment } from "@/api/payment/types";
 
@@ -162,6 +202,11 @@ function goProfile() {
 // 跳转到找房页
 function goSearch() {
   router.push("/search");
+}
+
+// 跳转到房源详情页
+function goRoomDetail(roomId: number | string) {
+  router.push({ path: "/roomDetail", query: { id: roomId } });
 }
 
 // 跳转到待支付租约详情并自动打开支付
@@ -222,16 +267,16 @@ onActivated(() => {
 <style scoped lang="less">
 .home-page {
   min-height: 100vh;
-  padding: var(--spacing-lg) var(--spacing-md) 80px;
+  padding: var(--spacing-md) var(--spacing-md) 80px;
   background: var(--color-bg-secondary);
   display: flex;
   flex-direction: column;
-  gap: var(--spacing-lg);
+  gap: var(--spacing-md);
 }
 
 .home-section {
-  border-radius: var(--radius-2xl);
-  padding: var(--spacing-lg) var(--spacing-md);
+  border-radius: var(--radius-xl);
+  padding: var(--spacing-md);
   box-shadow: var(--shadow-md);
   background: var(--color-bg-elevated);
   border: 1px solid var(--color-border-primary);
@@ -250,14 +295,14 @@ onActivated(() => {
 }
 
 .home-welcome-title {
-  font-size: var(--font-size-xl);
+  font-size: var(--font-size-lg);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
-  margin-bottom: var(--spacing-xs);
+  margin-bottom: 2px;
 }
 
 .home-welcome-subtitle {
-  font-size: var(--font-size-sm);
+  font-size: var(--font-size-xs);
   color: var(--color-text-secondary);
 }
 
@@ -291,20 +336,20 @@ onActivated(() => {
 .home-quick-grid {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
-  gap: var(--spacing-md);
+  gap: var(--spacing-sm);
 }
 
 .home-quick-item {
-  padding: var(--spacing-md) var(--spacing-xs);
+  padding: var(--spacing-sm) var(--spacing-xs);
   text-align: center;
-  border-radius: var(--radius-xl);
+  border-radius: var(--radius-lg);
   border: 1px solid var(--color-border-primary);
   box-shadow: var(--shadow-sm);
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: var(--spacing-xs);
+  gap: 2px;
   background: var(--color-bg-elevated);
 }
 
@@ -313,8 +358,8 @@ onActivated(() => {
   align-items: center;
   justify-content: center;
   width: 100%;
-  height: 28px;
-  margin-bottom: var(--spacing-xs);
+  height: 24px;
+  margin-bottom: 2px;
   color: var(--primary-500);
 }
 
@@ -326,6 +371,112 @@ onActivated(() => {
 .home-recommend-loading {
   font-size: var(--font-size-sm);
   color: var(--color-text-secondary);
+}
+
+.home-recommend-carousel {
+  position: relative;
+}
+
+.recommend-swipe {
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+}
+
+.recommend-slide {
+  position: relative;
+  width: 100%;
+  height: 160px;
+  cursor: pointer;
+}
+
+.recommend-image-wrapper {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.recommend-image {
+  width: 100%;
+  height: 100%;
+
+  :deep(.van-image__img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+.image-placeholder {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  height: 100%;
+  background: var(--color-bg-tertiary);
+}
+
+.recommend-tag {
+  position: absolute;
+  top: var(--spacing-sm);
+  left: var(--spacing-sm);
+  padding: 2px 8px;
+  background: var(--gradient-primary);
+  color: #fff;
+  font-size: 10px;
+  font-weight: var(--font-weight-semibold);
+  border-radius: var(--radius-full);
+  box-shadow: var(--shadow-primary);
+}
+
+.recommend-info {
+  position: absolute;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  padding: var(--spacing-sm) var(--spacing-md);
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7));
+  color: #fff;
+}
+
+.recommend-title {
+  font-size: var(--font-size-sm);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: 2px;
+  display: -webkit-box;
+  -webkit-line-clamp: 1;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+}
+
+.recommend-location {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-xs);
+  font-size: var(--font-size-xs);
+  color: rgba(255, 255, 255, 0.8);
+  margin-bottom: 2px;
+}
+
+.recommend-price {
+  display: flex;
+  align-items: baseline;
+  gap: 2px;
+}
+
+.recommend-price .price-symbol {
+  font-size: 12px;
+  color: var(--color-error);
+}
+
+.recommend-price .price-value {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-error);
+}
+
+.recommend-price .price-unit {
+  font-size: 10px;
+  color: rgba(255, 255, 255, 0.7);
 }
 
 .home-recommend-list {
@@ -342,8 +493,8 @@ onActivated(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: var(--spacing-md);
-  margin-bottom: var(--spacing-sm);
+  gap: var(--spacing-sm);
+  margin-bottom: 2px;
 }
 
 .pending-text-group {
@@ -351,19 +502,19 @@ onActivated(() => {
 }
 
 .pending-title {
-  font-size: var(--font-size-base);
+  font-size: var(--font-size-sm);
   font-weight: var(--font-weight-semibold);
   color: var(--color-text-primary);
 }
 
 .pending-subtitle {
-  margin-top: 4px;
-  font-size: var(--font-size-xs);
+  margin-top: 2px;
+  font-size: 10px;
   color: var(--color-text-secondary);
 }
 
 .pending-amount {
-  font-size: var(--font-size-lg);
+  font-size: var(--font-size-base);
   font-weight: var(--font-weight-semibold);
   color: var(--color-error);
 }
@@ -372,7 +523,7 @@ onActivated(() => {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: var(--font-size-xs);
+  font-size: 10px;
   color: var(--primary-500);
 }
 
@@ -407,6 +558,10 @@ onActivated(() => {
   .home-welcome-subtitle,
   .home-section-action {
     color: var(--color-text-primary) !important;
+  }
+
+  .image-placeholder {
+    background: var(--color-bg-primary);
   }
 }
 

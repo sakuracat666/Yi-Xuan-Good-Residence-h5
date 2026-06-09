@@ -47,3 +47,11 @@ export function cancelRepair(id: number) {
 export function getAllRooms() {
   return http.get<RepairRoomInfo[]>(`/app/repair/rooms`);
 }
+
+export function uploadRepairAttachment(formData: FormData) {
+  return http.post<string>(`/app/file/upload`, formData, {
+    headers: {
+      "Content-Type": "multipart/form-data"
+    }
+  });
+}

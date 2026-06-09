@@ -1,12 +1,5 @@
 <template>
   <div class="repair-submit-container">
-    <van-nav-bar
-      title="提交报修"
-      left-text="返回"
-      left-arrow
-      @click-left="onClickLeft"
-    />
-
     <van-form @submit="onSubmit" ref="formRef">
       <!-- 房间选择 -->
       <van-cell-group inset class="mb-[10px]">
@@ -14,10 +7,8 @@
           v-model="form.roomName"
           name="room"
           label="房间"
-          placeholder="请选择房间"
+          placeholder="系统自动选择"
           readonly
-          is-link
-          @click="onRoomClick"
           :rules="[{ required: true, message: '请选择房间' }]"
         />
       </van-cell-group>
@@ -118,15 +109,6 @@
       </div>
     </van-form>
 
-    <!-- 房间选择弹窗 -->
-    <van-popup v-model:show="showRoomPicker" position="bottom">
-      <van-picker
-        :columns="roomColumns"
-        @confirm="onRoomConfirm"
-        @cancel="showRoomPicker = false"
-      />
-    </van-popup>
-
     <!-- 日期时间选择弹窗 -->
     <van-popup v-model:show="showDatePicker" position="bottom">
       <van-date-picker
@@ -142,9 +124,9 @@
 
 <script setup lang="ts">
 import { ref, reactive, onMounted } from "vue";
-import { useRouter, useRoute } from "vue-router";
+import { useRouter } from "vue-router";
 import { showToast, showLoadingToast, closeToast } from "vant";
-import { submitRepair, getAllRooms } from "@/api/repair";
+import { getAllRooms, uploadRepairAttachment } from "@/api/repair";
 import {
   RepairPriority,
   RepairPriorityMap,
@@ -155,7 +137,6 @@ import { useUserStore } from "@/store/modules/user";
 import { useRepairStore } from "@/store/modules/repair";
 
 const router = useRouter();
-const route = useRoute();
 const userStore = useUserStore();
 const repairStore = useRepairStore();
 
@@ -163,8 +144,6 @@ const repairStore = useRepairStore();
 const formRef = ref();
 // 提交状态
 const submitting = ref(false);
-// 显示房间选择器
-const showRoomPicker = ref(false);
 // 显示日期选择器
 const showDatePicker = ref(false);
 // 当前日期 - van-date-picker需要的是数组格式 [year, month, day]
@@ -194,7 +173,6 @@ const form = reactive({
 });
 
 // 房间选项
-const roomColumns = ref<{ text: string; value: string; roomId: number }[]>([]);
 // 房间列表
 const roomList = ref<RepairRoomInfo[]>([]);
 
@@ -216,12 +194,10 @@ const fetchRoomList = async () => {
 
     if (response && response.data && response.data.length > 0) {
       roomList.value = response.data;
-      // 转换为选择器需要的格式，使用房间号作为value，同时保存roomId
-      roomColumns.value = response.data.map(room => ({
-        text: `${room.apartmentName} - ${room.roomNumber}`,
-        value: room.roomNumber,
-        roomId: room.roomId
-      }));
+      const room = response.data[0];
+      form.roomId = Number(room.roomId);
+      form.roomNumber = room.roomNumber;
+      form.roomName = `${room.apartmentName} - ${room.roomNumber}`;
     } else {
       showToast("暂无可用房间");
     }
@@ -240,44 +216,6 @@ const fetchRoomList = async () => {
       showToast(error.message || "获取房间列表失败");
     }
   }
-};
-
-// 房间确认
-const onRoomConfirm = (payload: any) => {
-  const values = Array.isArray(payload?.selectedValues)
-    ? payload.selectedValues
-    : [payload?.selectedValues].filter(Boolean);
-  const options = Array.isArray(payload?.selectedOptions)
-    ? payload.selectedOptions
-    : [payload?.selectedOptions].filter(Boolean);
-
-  if (!values.length || !values[0]) {
-    showToast("请选择房间");
-    return;
-  }
-
-  const selectedValue = values[0];
-  const selectedOption = options[0];
-
-  const matchedColumn = selectedOption
-    ? roomColumns.value.find(item => item.value === selectedOption.value)
-    : roomColumns.value.find(item => item.value === selectedValue);
-
-  form.roomNumber = selectedValue || matchedColumn?.value || "";
-  form.roomName = selectedOption?.text || matchedColumn?.text || "";
-
-  const targetRoomId =
-    selectedOption?.roomId ??
-    matchedColumn?.roomId ??
-    roomList.value.find(room => room.roomNumber === form.roomNumber)?.roomId;
-
-  if (!targetRoomId) {
-    showToast("房间信息获取失败，请重新选择");
-    return;
-  }
-
-  form.roomId = Number(targetRoomId);
-  showRoomPicker.value = false;
 };
 
 // 日期确认
@@ -317,16 +255,27 @@ const onDateConfirm = (value: any) => {
 };
 
 // 文件上传后
-const afterRead = (file: any) => {
-  // 这里应该调用上传接口，获取文件URL
-  // 为了演示，我们模拟上传成功
-  setTimeout(() => {
-    // 模拟返回的URL
-    const url = `https://picsum.photos/seed/${Date.now()}/300/300.jpg`;
-    attachmentUrls.value.push(url);
-    file.status = "done";
-    file.message = "上传成功";
-  }, 1000);
+const afterRead = async (file: any) => {
+  const files = Array.isArray(file) ? file : [file];
+  for (const item of files) {
+    try {
+      item.status = "uploading";
+      item.message = "上传中...";
+      const formData = new FormData();
+      formData.append("file", item.file);
+      const { data } = await uploadRepairAttachment(formData);
+      const url = data;
+      item.status = "done";
+      item.message = "上传成功";
+      item.url = url;
+      attachmentUrls.value.push(url);
+    } catch (error: any) {
+      item.status = "failed";
+      item.message = "上传失败";
+      console.error("上传附件失败:", error);
+      showToast(error?.message || "上传失败");
+    }
+  }
 };
 
 // 删除文件前
@@ -388,39 +337,10 @@ const onSubmit = async () => {
   }
 };
 
-// 返回上一页
-const onClickLeft = () => {
-  router.back();
-};
-
-// 房间选择点击事件
-const onRoomClick = () => {
-  // 如果房间列表为空，先尝试重新加载
-  if (roomColumns.value.length === 0) {
-    fetchRoomList();
-  }
-  showRoomPicker.value = true;
-};
-
 // 初始化
 onMounted(async () => {
   // 获取房间列表
   await fetchRoomList();
-
-  // 从路由参数获取房间号（如果是从房间详情页进入）
-  const roomNumber = route.query.roomNumber;
-  if (roomNumber) {
-    form.roomNumber = String(roomNumber);
-    // 根据房间号查找房间名称
-    const room = roomColumns.value.find(
-      item => item.value === String(roomNumber)
-    );
-    if (room) {
-      form.roomName = room.text;
-      // 同时设置roomId
-      form.roomId = room.roomId;
-    }
-  }
 
   // 预填用户手机号
   if (userStore.userInfo) {

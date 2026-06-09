@@ -10,8 +10,8 @@
       <div class="logo-container">
         <van-image
           round
-          width="80px"
-          height="80px"
+          width="70px"
+          height="70px"
           :src="defaultAvatarUrl"
           class="logo-image"
         />
@@ -270,40 +270,40 @@ onMounted(() => {
 }
 
 .logo-section {
-  flex: 1;
+  flex: 0 0 auto;
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: var(--spacing-xxl) var(--spacing-md);
-  min-height: 40vh;
+  padding: 40px 20px 20px;
+  min-height: 25vh;
 
   .logo-container {
     position: relative;
-    margin-bottom: var(--spacing-lg);
+    margin-bottom: 16px;
 
     .logo-image {
       position: relative;
       z-index: 2;
-      border: 3px solid #bf9b30;
-      box-shadow: 0 8px 32px rgba(191, 155, 48, 0.4);
+      border: 2px solid #bf9b30;
+      box-shadow: 0 4px 20px rgba(191, 155, 48, 0.3);
       transition: all var(--transition-normal);
 
       &:hover {
         transform: scale(1.05);
-        box-shadow: 0 12px 40px rgba(191, 155, 48, 0.6);
+        box-shadow: 0 8px 30px rgba(191, 155, 48, 0.5);
       }
     }
 
     .logo-glow {
       position: absolute;
-      top: -10px;
-      left: -10px;
-      right: -10px;
-      bottom: -10px;
+      top: -8px;
+      left: -8px;
+      right: -8px;
+      bottom: -8px;
       background: radial-gradient(
         circle,
-        rgba(191, 155, 48, 0.3) 0%,
+        rgba(191, 155, 48, 0.25) 0%,
         transparent 70%
       );
       border-radius: 50%;
@@ -313,69 +313,73 @@ onMounted(() => {
   }
 
   .app-title {
-    font-size: 28px;
+    font-size: 24px;
     font-weight: 700;
-    margin: 0 0 var(--spacing-sm) 0;
+    margin: 0 0 8px 0;
     background: linear-gradient(135deg, #bf9b30 0%, #d4a017 100%);
     -webkit-background-clip: text;
     -webkit-text-fill-color: transparent;
     background-clip: text;
     text-align: center;
+    letter-spacing: 1px;
   }
 
   .app-subtitle {
-    font-size: 14px;
+    font-size: 13px;
     color: #cccccc;
     margin: 0;
     text-align: center;
-    opacity: 0.8;
+    opacity: 0.7;
+    letter-spacing: 0.5px;
   }
 }
 
 .form-section {
   flex: 1;
-  padding: 0 var(--spacing-lg);
+  padding: 0 24px;
 
   .form-container {
-    background: rgba(42, 42, 42, 0.8);
-    border-radius: var(--border-radius-xl);
-    padding: var(--spacing-xl);
-    backdrop-filter: blur(10px);
-    border: 1px solid rgba(191, 155, 48, 0.2);
-    box-shadow: var(--shadow-xl);
+    background: rgba(42, 42, 42, 0.6);
+    border-radius: 16px;
+    padding: 24px 20px;
+    backdrop-filter: blur(12px);
+    border: 1px solid rgba(191, 155, 48, 0.15);
+    box-shadow: 0 8px 32px rgba(0, 0, 0, 0.2);
   }
 
   .input-group {
-    margin-bottom: var(--spacing-lg);
+    margin-bottom: 20px;
 
     .input-label {
       display: flex;
       align-items: center;
-      gap: var(--spacing-xs);
-      margin-bottom: var(--spacing-sm);
-      color: #bf9b30;
+      gap: 6px;
+      margin-bottom: 8px;
+      color: #d4a017;
       font-size: 14px;
       font-weight: 500;
     }
 
     :deep(.custom-field) {
-      background: rgba(255, 255, 255, 0.05);
-      border: 1px solid rgba(191, 155, 48, 0.3);
-      border-radius: var(--border-radius-md);
-      transition: all var(--transition-normal);
+      background: rgba(255, 255, 255, 0.03);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 8px;
+      padding: 8px 12px;
+      transition: all 0.3s ease;
 
       &:focus-within {
         border-color: #bf9b30;
-        box-shadow: 0 0 0 2px rgba(191, 155, 48, 0.2);
-        background: rgba(255, 255, 255, 0.08);
+        box-shadow: 0 0 0 2px rgba(191, 155, 48, 0.15);
+        background: rgba(255, 255, 255, 0.06);
       }
 
       .van-field__control {
         color: #f5f5f5;
-        font-size: 16px;
+        font-size: 15px;
+        height: 24px;
 
         &::placeholder {
-          color: #999999;
+          color: #666;
         }
       }
 
@@ -385,16 +389,19 @@ onMounted(() => {
     }
 
     .code-btn {
+      height: 32px;
+      padding: 0 12px;
       background: linear-gradient(135deg, #bf9b30 0%, #d4a017 100%);
       border: none;
-      border-radius: var(--border-radius-md);
+      border-radius: 6px;
       color: #fff;
+      font-size: 13px;
       font-weight: 500;
-      transition: all var(--transition-fast);
+      transition: all 0.2s;
 
       &:hover:not(:disabled) {
         transform: translateY(-1px);
-        box-shadow: 0 4px 12px rgba(191, 155, 48, 0.4);
+        box-shadow: 0 4px 12px rgba(191, 155, 48, 0.3);
       }
 
       &:active:not(:disabled) {
@@ -402,58 +409,60 @@ onMounted(() => {
       }
 
       &:disabled {
-        background: rgba(191, 155, 48, 0.3);
-        color: rgba(255, 255, 255, 0.6);
+        background: rgba(191, 155, 48, 0.2);
+        color: rgba(255, 255, 255, 0.4);
       }
 
       // 倒计时数字颜色
       :deep(.van-count-down) {
-        color: #000000;
+        color: #fff;
         font-weight: 600;
+        font-size: 13px;
+        line-height: 32px;
       }
     }
   }
 
   .login-btn-container {
-    margin-top: var(--spacing-xl);
+    margin-top: 32px;
 
     :deep(.login-btn) {
-      height: 48px;
+      height: 44px;
       background: linear-gradient(135deg, #bf9b30 0%, #d4a017 100%);
       border: none;
-      border-radius: var(--border-radius-lg);
+      border-radius: 22px;
       font-size: 16px;
       font-weight: 600;
       color: #fff;
-      box-shadow: 0 4px 16px rgba(191, 155, 48, 0.4);
-      transition: all var(--transition-normal);
+      box-shadow: 0 4px 16px rgba(191, 155, 48, 0.3);
+      transition: all 0.3s;
 
       &:hover:not(:disabled) {
         transform: translateY(-2px);
-        box-shadow: 0 8px 24px rgba(191, 155, 48, 0.5);
+        box-shadow: 0 8px 24px rgba(191, 155, 48, 0.4);
       }
 
       &:active:not(:disabled) {
         transform: translateY(0);
-        box-shadow: 0 2px 8px rgba(191, 155, 48, 0.3);
+        box-shadow: 0 2px 8px rgba(191, 155, 48, 0.2);
       }
 
       .van-icon {
-        margin-right: var(--spacing-xs);
+        margin-right: 6px;
       }
     }
   }
 }
 
 .footer-section {
-  padding: var(--spacing-lg);
+  padding: 20px;
   text-align: center;
+  margin-top: auto;
 
   .footer-text {
     font-size: 12px;
-    color: #999999;
+    color: #666;
     margin: 0;
-    opacity: 0.8;
   }
 }
 
@@ -471,79 +480,64 @@ onMounted(() => {
 @keyframes pulse-glow {
   0%,
   100% {
-    opacity: 0.6;
+    opacity: 0.5;
     transform: scale(1);
   }
   50% {
-    opacity: 1;
-    transform: scale(1.1);
+    opacity: 0.8;
+    transform: scale(1.05);
   }
 }
 
 /* 浅色模式适配 */
 :not(.dark) .login-container {
-  background: linear-gradient(135deg, #fff8e1 0%, #ffffff 100%);
+  background: linear-gradient(135deg, #fdfbf5 0%, #ffffff 100%);
   color: #333333;
 
   .logo-section {
     .logo-container .logo-image {
       border-color: #bf9b30;
-      box-shadow: 0 8px 32px rgba(191, 155, 48, 0.3);
+      box-shadow: 0 8px 24px rgba(191, 155, 48, 0.2);
     }
 
     .app-subtitle {
-      color: #666666;
+      color: #888;
     }
   }
 
   .form-section .form-container {
-    background: rgba(255, 255, 255, 0.9);
+    background: rgba(255, 255, 255, 0.85);
     border-color: rgba(191, 155, 48, 0.2);
+    box-shadow: 0 8px 30px rgba(0, 0, 0, 0.05);
 
     .input-label {
       color: #bf9b30;
     }
 
     :deep(.custom-field) {
-      background: rgba(0, 0, 0, 0.02);
-      border-color: rgba(191, 155, 48, 0.3);
+      background: #fff;
+      border-color: #e0e0e0;
 
       &:focus-within {
-        background: rgba(0, 0, 0, 0.05);
+        background: #fff;
+        border-color: #bf9b30;
+        box-shadow: 0 0 0 2px rgba(191, 155, 48, 0.1);
       }
 
       .van-field__control {
         color: #333333;
 
         &::placeholder {
-          color: #999999;
+          color: #bbb;
         }
       }
     }
   }
 
   .footer-section .footer-text {
-    color: #666666;
+    color: #999;
   }
 }
 </style>
 
-<!-- 非深色模式下的按钮样式 -->
-<style lang="less" scoped>
-:not(.dark) .login-container:deep(.van-button--small) {
-  background-color: transparent;
-  color: #bf9b30;
-  border: 1px solid #bf9b30;
 
-  /* 验证码按钮保持白色文字 */
-  &.code-btn {
-    color: #fff !important;
-
-    // 倒计时数字颜色
-    :deep(.van-count-down) {
-      color: #ffd700; // 金黄色
-      font-weight: 600;
-    }
-  }
-}
-</style>

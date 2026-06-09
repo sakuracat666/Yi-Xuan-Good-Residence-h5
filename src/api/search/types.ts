@@ -202,6 +202,7 @@ export interface AgreementItemInterface {
   apartmentName: string;
   roomNumber: number | string;
   leaseStatus: number | string;
+  paymentStatus: number | string;
   leaseStartDate: string;
   leaseEndDate: string;
   rent: number | string;
