@@ -1,159 +1,108 @@
-# 文档地址
-## 前台：http://139.198.127.41:8081/doc.html
-## 后台：http://139.198.127.41:8080/doc.html
+# 易选好寓 H5
 
-<div align="center">
-	<img src="src/assets/logo_melomini.png" alt="logo_melomini" style="width:20%;" />
-</div>
+基于 Vue 3 + TypeScript + Vite 构建的移动端租房平台，提供房源浏览、搜索、AI 助手、预约看房、租约管理、账单查询、报修等核心功能。
 
-<div align="center">
-	<a href="https://github.com/yulimchen/vue3-h5-template/blob/master/LICENSE">
-    <img src="https://img.shields.io/github/license/yulimchen/vue3-h5-template.svg?style=flat-square" alt="license">
-  </a>
-  <a href="https://github.com/yulimchen/vue3-h5-template/releases">
-    <img src="https://img.shields.io/github/release/yulimchen/vue3-h5-template.svg?style=flat-square" alt="GitHub release">
-  </a>
-  <a href="https://github.com/yulimchen/vue3-h5-template">
-    <img src="https://img.shields.io/github/stars/yulimchen/vue3-h5-template?style=flat-square" alt="GitHub stars">
-  </a>
-  <a href="https://github.com/yulimchen/vue3-h5-template">
-    <img src="https://img.shields.io/github/forks/yulimchen/vue3-h5-template?style=flat-square" alt="GitHub forks">
-  </a>
-</div>
+## 技术栈
 
+| 类别 | 技术 |
+|------|------|
+| 框架 | Vue 3 (Composition API) |
+| 语言 | TypeScript |
+| 构建 | Vite 4 |
+| UI 组件库 | Vant 4 (按需自动引入) |
+| 状态管理 | Pinia + 持久化插件 |
+| 路由 | Vue Router 4 |
+| CSS 方案 | Tailwind CSS 3 + Less + vw 视口适配 |
+| HTTP | Axios |
+| 地图 | 高德地图 (`@amap/amap-jsapi-loader`) |
 
-<h1 align="center">Vue3 h5 template</h1>
+## 快速开始
 
-**🌱 基于 Vue3 全家桶、TypeScript、Vite 构建工具，开箱即用的移动端项目基础模板**
+要求 Node >= 16，推荐使用 pnpm 包管理器。
 
-- [x] ⚡ Vue3 + Vite4
-- [x] 🍕 TypeScript
-- [x] ✨ Vant4 组件库
-- [x] 🌀 Tailwindcss 原子类框架
-- [x] 🍍 Pinia 状态管理
-- [x] 🌓 支持深色模式
-- [x] Vue-router 4
-- [x] 支持 SVG 图标自动注册组件
-- [x] vw 视口适配
-- [x] Axios 封装
-- [x] 打包资源 gzip 压缩
-- [x] 开发环境支持 Mock 数据
-- [x] ESLint
-- [x] 首屏加载动画
-- [x] 开发环境调试面板
-- [ ] TODO: 生产环境 CDN 依赖
-
-
-
-## 在线预览Preview
-
-👓 [点击这里](https://yulimchen.github.io/vue3-h5-template/)（PC浏览器请切换手机端模式）
-
-
-
-
-## 截图
-
-![](docs/assets/img/Snipaste_2023-05-04_21-52-10.png)
-
-
-
-## 运行项目
-
-注意：要求 Node 版本 16+，可使用 [nvm](https://github.com/nvm-sh/nvm#installing-and-updating) 进行本地 Node 版本管理，同时建议使用 [pnpm](https://pnpm.io/zh/installation) 包管理器。
-
-```shell
-# 克隆项目
-git clone https://github.com/yulimchen/vue3-h5-template.git
-
-# 进入项目目录
-cd vue3-h5-template
-
+```bash
 # 安装依赖
 pnpm install
 
-# 启动服务
+# 启动开发服务
 pnpm dev
+
+# 构建生产版本
+pnpm build
+
+# 预览构建产物
+pnpm preview
+
+# 类型检查
+pnpm type-check
+
+# ESLint 检查并修复
+pnpm lint
 ```
 
-如果你需要的是基于 `vue-cli(webpack)` 或者 `JavaScript` 构建的 H5 项目模板，可切换到 [vue-cli](https://github.com/yulimchen/vue3-h5-template/tree/vue-cli) 分支进行开发
+## 环境变量
 
-```shell
-# 克隆项目
-git clone -b vue-cli https://github.com/yulimchen/vue3-h5-template.git
+| 变量名 | 说明 | 开发环境 | 生产环境 |
+|--------|------|----------|----------|
+| `VITE_APP_NODE_ENV` | 运行环境 | `development` | `production` |
+| `VITE_API_TITLE` | 项目标题 | 易选好寓 | 易选好寓 |
+| `VITE_APP_BASE_URL` | 后端接口地址 | `http://localhost:8082` | `http://lease.atguigu.com` |
+| `VITE_ENABLE_ERUDA` | 移动端调试面板 | `true` | - |
 
-# 进入项目目录
-cd vue3-h5-template
+开发环境下通过 Vite proxy 将 `/app` 前缀的请求代理到 `VITE_APP_BASE_URL`。
 
-# 安装依赖
-yarn
+## 项目架构
 
-# 启动服务
-yarn serve
+```
+src/
+├── api/              # 按业务模块划分的接口层（user/bill/repair/search/ai/payment/favorites/template）
+├── assets/           # 静态资源
+├── components/       # 通用组件（RoomCard/ApartmentCard/SearchBar/GlassCard/NavBar/Tabbar 等）
+├── composables/      # 组合式函数（收藏同步、地理位置等）
+├── config/           # 全局配置
+├── directives/       # 自定义指令
+├── enums/            # 枚举与常量
+├── hooks/            # 业务 hooks（地图、收藏、暗黑模式、登录跳转等）
+├── icons/svg/        # SVG 图标（自动注册为 <svg-icon> 组件）
+├── layout/           # 全局布局组件（包含 Tabbar）
+├── router/           # 路由配置
+│   ├── index.ts      # 路由实例 & 全局守卫
+│   ├── tabBarRoutes  # 底部 Tab 页路由
+│   └── otherRoutes   # 其他页面路由
+├── store/modules/    # Pinia 状态模块
+├── styles/           # 全局样式（Tailwind + Less 变量 + CSS 变量）
+├── utils/            # 工具函数（HTTP 封装、Token 管理、校验等）
+└── views/            # 页面视图
 ```
 
+## 页面模块
 
+**TabBar 页面（底部导航）：**
 
-## 文档引导
+| 页面 | 路径 | 说明 |
+|------|------|------|
+| 首页 | `/home` | 房源推荐与展示 |
+| 找房 | `/search` | 搜索与筛选房源 |
+| AI 助手 | `/aiAssistant` | AI 对话式找房 |
+| 我的收藏 | `/myRoom` | 收藏的房源列表 |
+| 个人中心 | `/userCenter` | 用户信息与功能入口 |
 
-> - [按需引入 vant 组件](#vant)
-> - [SVG 图标使用](#svg)
-> - [路由缓存 & 命名注意 ⚠](#router)
-> - [调试面板 eruda](#console)
-> - [动态设置页面标题](#page-title)
-> - [vw 视口适配](#viewport)
-> - [Tailwindcss 原子类框架](#tailwindcss)
-> - [Git 提交信息规范](#git)
-> - [CDN 加载依赖](#CDN)
+**功能页面：**
+- 房间详情 / 公寓详情
+- 预约看房 / 我的预约
+- 我的租约 / 租约详情
+- 我的账单 / 账单明细
+- 报修（列表 / 详情 / 提交）
+- 浏览历史
+- 账号与资料设置
 
+## 开发约定
 
+### 路由与组件缓存
 
-### - <span id="vant">按需引入 vant 组件</span>
+组件默认开启 `keep-alive` 缓存。如需关闭缓存，在路由 `meta.noCache` 设为 `true`。
 
-全量引入组件库太过臃肿，项目中使用 `unplugin-vue-components` 插件进行按需自动引入组件，可通过[官方文档](https://vant-ui.github.io/vant/#/zh-CN/quickstart#2.-pei-zhi-cha-jian)了解更多。
-
-
-
-### - <span id="svg">SVG 图标使用</span>
-
-
-> 1. 将 svg 图标文件放在 `src/icons/svg` 目录下
-> 2. 在项目中直接使用 `<svg-icon name="svg图标文件命名" />` 即可
-
-例如：
-
-本项目 `src/icons/svg` 中放了个叫 `check-in.svg` 的图标文件，然后在组件 `name` 属性中填入文件的命名即可，So easy~
-
-
-```Vue
-<svg-icon name="check-in" />
-```
-
-> 项目中使用了 `unplugin-vue-components` 自动引入组件，所以 `main.ts` 中无需注册全局图标组件。
-
-
-
-### - <span id="router">路由缓存 & 命名注意 ⚠</span>
-
-组件默认开启缓存，如某个组件需关闭缓存，在对应路由 `meta` 内的 `noCache` 字段赋值为 `true` 即可。
-
-```typescript
-// src/router/routes.ts
-const routes: Array<RouteRecordRaw> = [
-    // ...
-    {
-        path: "about",
-        name: "About",
-        component: () => import("@/views/about/index.vue"),
-        meta: {
-            title: "关于",
-            noCache: true
-        }
-    }
-];
-```
-
- 为了保证页面能被正确缓存，请确保**组件**的 `name` 值和对应路由的 `name` 命名完全相同。
+**重要：** 组件的 `name` 属性必须与路由 `name` 完全一致，才能正确缓存：
 
 ```vue
 <!-- src/views/about/index.vue -->
@@ -166,131 +115,62 @@ const routes: Array<RouteRecordRaw> = [
 </template>
 ```
 
-
-
-### - <span id="console">调试面板 eruda</span>
-
-![](docs/assets/img/Snipaste_2023-05-04_21-58-28.png)
-
-为了方便移动端查看 log 信息和调试，开发环境引入了 eruda 调试面板的 cdn。如果你的开发环境不需要的话请在 `.env.development` 中修改值
-
-```html
-# .env.development
-
-# 开发环境启用 cdn eruda 调试工具。若不启用，将 true 修改为 false 或其他任意值即可
-VITE_ENABLE_ERUDA = "true"
+```ts
+// router 中对应
+{ name: "About", path: "/about", ... }
 ```
 
+### 路由 meta 参数
 
+| 字段 | 类型 | 说明 |
+|------|------|------|
+| `title` | `string` | 页面标题（自动设置到 document.title） |
+| `icon` | `string` | TabBar 图标（Vant icon 名称） |
+| `noCache` | `boolean` | 是否禁用缓存，默认 `false` |
+| `isShowNavBar` | `boolean` | 是否显示顶部导航栏，默认 `false` |
 
-### - <span id="page-title">动态设置页面标题</span>
+### SVG 图标
 
-在路由全局前置守卫中：
+1. 将 `.svg` 文件放入 `src/icons/svg/` 目录
+2. 在模板中使用 `<svg-icon name="文件名" />`，无需手动注册
 
-```js
-// src/router/index.ts
-// ...
-router.beforeEach((to: toRouteType, from, next) => {
-  // ...
-  // 页面 title
-  setPageTitle(to.meta.title);
-  next();
-});
-```
+### Vant 组件
 
-具体实现方法见文件 `src/utils/set-page-title.ts` 。
+通过 `unplugin-vue-components` 自动按需引入，直接在模板中使用即可，无需手动 import。
 
+### 视口适配
 
+基于 `cnjm-postcss-px-to-viewport`，设计稿宽度 375px。编写样式时直接使用 `px` 单位，构建时自动转换为 `vw`。
 
-### - <span id="mock">开发环境 Mock</span>
+### Tailwind CSS
 
-> 本项目开发环境支持 mock 请求数据，在 `mock` 目录中可配置接口和数据，具体见[文档](https://github.com/pengzhanbo/vite-plugin-mock-dev-server/blob/main/README.zh-CN.md)。
+项目扩展了自定义主题色（`primary-*` 金色系）、阴影、动画和工具类。自定义工具类示例：
 
+- `text-gradient-primary` — 主色渐变文字
+- `bg-gradient-primary` — 主色渐变背景
+- `bg-gradient-brand` — 品牌渐变背景（使用 CSS 变量）
+- `backdrop-blur-light` — 毛玻璃效果
+- `safe-area-top` / `safe-area-bottom` — 安全区域适配
 
+### Git 提交规范
 
-### - <span id="viewport">vw 视口适配</span>
-
-使用 `cnjm-postcss-px-to-viewport` 进行视口适配，相关配置见项目根目录下 `postcss.config.js`。
-
-```js
-// postcss.config.js
-module.exports = {
-  plugins: {
-    // 使用 cnjm-postcss-px-to-viewport 规避 postcss.plugin was deprecated 警告
-    "cnjm-postcss-px-to-viewport": {
-      viewportWidth: 375, // 根据设计稿设定
-      minPixelValue: 1, // 最小的转换数值
-      unitPrecision: 2 // 转化精度，转换后保留位数
-    },
-    autoprefixer: {
-      overrideBrowserslist: ["Android >= 4.0", "iOS >= 7"]
-    }
-  }
-};
-```
-
-
-
-### - <span id="tailwindcss">Tailwindcss 原子类框架</span>
-
-Tailwindcss 从 3.0 版本开始默认使用 `JIT` 模式，打包代码不再臃肿，结合 `vite` 使用非常香~ 如果你还没使用过类似的框架，Tailwindcss 首页的[示例](https://tailwindcss.com/)非常直观。
-
-官方文档：https://tailwindcss.com/docs/padding
-
-
-
-### - <span id="git">Git 提交信息规范</span>
-
-项目使用 `husky` 规范 Git 提交信息，遵循社区主流的 [Angular](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular) 规范。
+使用 Husky + Commitlint 强制 [Angular 规范](https://github.com/conventional-changelog/conventional-changelog/tree/master/packages/conventional-changelog-angular)：
 
 ```
-feat 增加新功能
-fix 修复问题/BUG
-style 代码风格相关无影响运行结果的
-perf 优化/性能提升
-refactor 重构
-revert 撤销修改
-test 测试相关
-docs 文档/注释
-chore 依赖更新/脚手架配置修改等
-workflow 工作流改进
-ci 持续集成
-types 类型定义文件更改
-wip 开发中
-```
-
-```
-// 格式
 <type>(<scope>): <subject>
-// 示例
-feat(layout): 布局完成
+
+# 示例
+feat(search): 新增地图找房功能
+fix(bill): 修复账单列表分页异常
 ```
 
+支持的 type：`feat` / `fix` / `style` / `perf` / `refactor` / `revert` / `test` / `docs` / `chore` / `workflow` / `ci` / `types` / `wip`
 
+## API 文档
 
-### - <span id="CDN">CDN 生产环境依赖(TODO)</span>
-
-本模板生产环境默认 CDN 加载依赖，依赖加载源见根目录 `dependencies-cdn.js` 文件。
-
-**❗ PS.为避免打包后出现不可预估问题，请注意确保生产和开发环境的依赖版本一致！**
-
-> 如需关闭 CDN 依赖，在根目录生产环境变量文件 `.env.production` 中修改 `VUE_APP_CDN_DEPS` 的值为 `false` ，重新打包即可。
-
-
-
-
-## 鸣谢
-
- [vue-element-admin](https://github.com/PanJiaChen/vue-element-admin) 
-
- [vant-demo](https://github.com/youzan/vant-demo) 
-
- [vue-pure-admin](https://github.com/xiaoxian521/vue-pure-admin)
-
- [vue-vben-admin](https://github.com/vbenjs/vue-vben-admin)
-
-
+- 前台接口文档：http://139.198.127.41:8081/doc.html
+- 后台接口文档：http://139.198.127.41:8080/doc.html
 
 ## License
 
-[MIT license](https://github.com/yulimchen/vue3-h5-template/blob/master/LICENSE).
+[MIT](LICENSE)
