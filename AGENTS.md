@@ -1,7 +1,5 @@
 # AGENTS.md
 
-This file provides guidance to Qoder (qoder.com) when working with code in this repository.
-
 ## 项目概述
 
 "易选好寓" 租房平台 H5 移动端应用，基于 Vue 3 + TypeScript + Vite 4 构建。提供房源浏览、搜索、AI 对话助手、预约看房、租约管理、账单、报修等功能。
