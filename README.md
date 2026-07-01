@@ -4,11 +4,11 @@
 
 
 # 前后端代码地址
-后端地址：https://gitee.com/huhao_666/cloud-apartment
+后端地址：https://github.com/sakuracat666/Yi-Xuan-Good-Residence
 
-前端管理端地址：https://gitee.com/huhao_666/easy-to-choose-a-home---web
+前端管理端地址：https://github.com/sakuracat666/Yi-Xuan-Good-Residence-web
 
-前端用户端地址：https://gitee.com/huhao_666/easy-to-choose-apartment---h5
+前端用户端地址：https://github.com/sakuracat666/Yi-Xuan-Good-Residence-h5
 
 
 ## 技术栈
